@@ -26,6 +26,13 @@ const games: Array<{
     meta: "9 Kapitel · 45 Wächter · 18 Enden",
   },
   {
+    href: sitePath("/kranichflug/index.html"),
+    image: `${publicBasePath}/kranichflug/siegel.svg`,
+    title: "Kranichflug",
+    description: "Finde deinen Schwarm und führe ihn durch goldene Ringe bis zur Goldküste.",
+    meta: "36 Strecken · 9 Akte · Endlosflug",
+  },
+  {
     href: sitePath("/fang-den-stern"),
     image: `${publicBasePath}/startseite/fang-den-stern.svg`,
     title: "Fang den Stern!",
