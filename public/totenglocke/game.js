@@ -352,8 +352,28 @@ let view = "",
   practice = false,
   bag = [];
 const down = new Map();
-const time = () =>
-  casting ? casting.t : ((music.c.currentTime - music.start) * duel.beat) / music.beat - prefs.offset / 1000;
+// Manual calibration replaces device latency. Subtract both the chosen
+// latency and input queue time in real seconds, before the tempo conversion.
+function outputDelay(m, now) {
+  if (prefs.offset) return prefs.offset / 1000;
+  if (m.measuredBus !== m.bus) {
+    const c = m.c,
+      out = c.getOutputTimestamp?.(),
+      age = now - out?.performanceTime;
+    const lag = c.currentTime - out?.contextTime - age / 1000;
+    if (out?.contextTime > 0 && age >= -10 && age <= 100 && lag >= 0 && lag <= 0.4) {
+      m.measuredBus = m.bus;
+      m.lag = lag;
+    } else return c.outputLatency > 0 && c.outputLatency <= 0.4 ? c.outputLatency : 0;
+  }
+  return m.lag || 0;
+}
+function time(stamp) {
+  if (casting) return casting.t;
+  const now = performance.now(),
+    queued = stamp > 0 ? Math.max(0, Math.min(150, now - stamp)) * 0.001 : 0;
+  return ((music.c.currentTime - outputDelay(music, now) - queued - music.start) * duel.beat) / music.beat;
+}
 const btn = (a, t, c = "") =>
   '<button data-action="' + a + '" class="' + c + '">' + (c === "primary" ? frame : "") + t + "</button>";
 const main = (a, t) => btn(a, t, "primary"),
@@ -593,7 +613,7 @@ function settings() {
       '<label>Weniger Bewegung<input id="reduced" type="checkbox" ' +
       (prefs.reduced ? "checked" : "") +
       "></label>" +
-      "<p>Bei verzögertem Kopfhörerton den Bildversatz erhöhen. Musik und Eingabe laufen dann wieder zusammen.</p>" +
+      "<p>Bei 0 ms wird die Tonverzögerung automatisch berücksichtigt. Ein eigener Wert ersetzt die Automatik.</p>" +
       back(),
   );
 }
@@ -665,7 +685,7 @@ function fight() {
     save();
   }
   show("fight", "", duel.boss.art);
-  music.play(level + 1, duel.beat);
+  music.play(level + 1, duel.beat, duel);
   music.effect("start");
   byId("name").textContent = duel.boss.name;
   refresh();
@@ -742,14 +762,15 @@ function event(type, n) {
     trap: "Trugbild",
     early: "Zu früh",
     late: "Verpasst",
-    wrong: "Falsche Seite",
+    wrong: duel.kind === "answer" ? "Gesucht war " + ["links", "Mitte", "rechts"][n.lane] : "Falsche Seite",
     short: "Zu kurz",
     perfect: "Perfekt",
     hit: n.sun ? "Sonne" : n.gold ? "Konter" : "Pariert",
     hold: n.ice ? "Frost" : "Halten",
     bell: "Glockenschlag",
   }[type];
-  music.effect(bad ? "hurt" : type, n.lane);
+  // The sung answer is already the feedback. A weapon would add a different pitch.
+  if (bad || duel.kind !== "answer") music.effect(bad ? "hurt" : type, n.lane);
   if (!bad && (n.run || n.sun || n.ice || n.mask || n.ink))
     music.effect(n.run ? "leaf" : n.sun ? "sun" : n.ice ? "ice" : n.mask ? "mask" : "ink", n.lane);
   if (n.echo && !bad) music.effect(n.echo === 1 ? "tick" : "tock", n.lane);
@@ -1008,16 +1029,17 @@ menu.oninput = (e) => {
 menu.onchange = (e) => {
   if (e.target.id === "fx") music.effect("perfect");
 };
-function press(l, id) {
+function press(l, id, stamp) {
   if (view !== "fight" || duel.done || down.has(id)) return;
   if (casting) return chantTap(l);
   down.set(id, l);
-  music.effect("cut", l);
-  duel.press(l, time());
+  const at = time(stamp);
+  if (duel.kind !== "answer") music.effect("cut", l);
+  duel.press(l, at);
 }
-function release(id) {
+function release(id, stamp) {
   if (!down.has(id)) return;
-  if (view === "fight" && !duel.done) duel.release(down.get(id), time());
+  if (view === "fight" && !duel.done) duel.release(down.get(id), time(stamp));
   down.delete(id);
 }
 byId("pause").onclick = pause;
@@ -1027,9 +1049,9 @@ byId("lanes").onpointerdown = (e) => {
   byTouch = e.pointerType === "touch";
   byId("lanes").setPointerCapture(e.pointerId);
   const l = lanes.reduce((a, b) => (Math.abs(e.clientX - laneX(a)) < Math.abs(e.clientX - laneX(b)) ? a : b));
-  press(l, e.pointerId);
+  press(l, e.pointerId, e.timeStamp);
 };
-window.onpointerup = window.onpointercancel = (e) => release(e.pointerId);
+window.onpointerup = window.onpointercancel = (e) => release(e.pointerId, e.timeStamp);
 const keys = { KeyA: 0, KeyS: 1, KeyD: 2, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 1, ArrowRight: 2 };
 window.onkeydown = (e) => {
   if (e.repeat) return;
@@ -1046,7 +1068,7 @@ window.onkeydown = (e) => {
   if (view === "fight" && e.code in keys) {
     e.preventDefault();
     byTouch = false;
-    press(keys[e.code], e.code);
+    press(keys[e.code], e.code, e.timeStamp);
   }
   if ((e.code === "Enter" || e.code === "Space") && document.activeElement === document.body) {
     e.preventDefault();
@@ -1057,7 +1079,7 @@ window.onkeydown = (e) => {
     }
   }
 };
-window.onkeyup = (e) => release(e.code);
+window.onkeyup = (e) => release(e.code, e.timeStamp);
 window.oncontextmenu = (e) => e.preventDefault();
 window.glockePause = () => {
   if (view === "intro") return intro.pause();

@@ -949,8 +949,10 @@ class Duel {
         this.score += 75;
         this.emit("dodge", n);
       } else if (n.state === 0 && n.sun && t > n.time + this.window) n.state = 2;
-      else if (n.state === 0 && t > n.time + this.window) this.miss(n, "late");
-      else if (n.state === 1 && n.ice) {
+      else if (n.state === 0 && t > n.time + this.window) {
+        this.lastExpired = n;
+        this.miss(n, "late");
+      } else if (n.state === 1 && n.ice) {
         if (t > n.end + this.window + 0.04) {
           this.held.delete(n.lane);
           this.miss(n, "frozen");
@@ -973,17 +975,38 @@ class Duel {
       }
       return;
     }
-    const n = this.notes.find((n) => n.state === 0);
-    if (!n || t < n.time - this.window - 0.22) return;
-    if (n.phantom) {
-      this.miss(n, "trap");
-      return;
+    // Never consume an attack before its input window. A previous optional
+    // sun or rest may still be visible when the next valid hit is due.
+    const first = this.notes.find((n) => n.state === 0);
+    if (!first || first.time - t > this.window + 1e-8) return;
+    let n = first;
+    for (const next of this.notes) {
+      if (next.time - t > this.window + 1e-8) break;
+      if (n.lane === lane && !n.sun && !n.phantom) break;
+      if (next.state || next.lane !== lane || next.phantom) continue;
+      if ((n.lane !== lane && (n.sun || n.phantom)) || Math.abs(next.time - t) < Math.abs(n.time - t))
+        n = next;
     }
+    // A tardy response on the previous lane has already been penalised.
+    if (n.lane !== lane && this.lastExpired?.lane === lane && t - this.lastExpired.time - this.window < 0.095)
+      return;
+    if (n !== first) {
+      for (const prev of this.notes) {
+        if (prev === n) break;
+        if (prev.state || prev.time > t) continue;
+        if (prev.sun) prev.state = 2;
+        else if (prev.phantom) {
+          prev.state = 2;
+          this.score += 75;
+          this.emit("dodge", prev);
+        } else this.miss(prev, "late");
+        if (this.done) return;
+      }
+    }
+    if (n.phantom) return this.miss(n, "trap");
+    if (n.lane !== lane) return this.miss(n, "wrong");
     const delta = t - n.time;
-    if (delta < -this.window || n.lane !== lane) {
-      this.miss(n, delta < -this.window ? "early" : "wrong");
-      return;
-    }
+    n.delta = delta;
     n.perfect = Math.abs(delta) < [0.115, 0.09, 0.07][this.mode];
     if (n.hold) {
       this.held.set(lane, n);

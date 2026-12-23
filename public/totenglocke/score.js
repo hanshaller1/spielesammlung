@@ -273,7 +273,7 @@ class Cathedral {
       if (i < 5) this.tone(bus, t, hz * ratio + 1.24, v * 0.17, 5 - i * 0.43, "sine", 0.02, 0.34);
     });
   }
-  play(index, beat) {
+  play(index, beat, chart = null) {
     if (this.bus) {
       let a = this.bus.gain,
         t = this.c.currentTime;
@@ -289,6 +289,7 @@ class Cathedral {
     this.shade.frequency.cancelScheduledValues(this.c.currentTime);
     this.shade.frequency.setValueAtTime(20000, this.c.currentTime);
     this.bus.connect(this.shade);
+    this.chart = chart;
     this.index = index;
     this.beat = beat;
     this.start = this.c.currentTime + 0.09;
@@ -304,12 +305,7 @@ class Cathedral {
     while (this.start + this.step * b * 0.5 < now + 0.17) {
       const s = this.step++,
         i = s % 16,
-        k = this.rite?.foes
-          ? 1 +
-            this.rite.plan.pair[
-              this.rite.foes[Math.floor(s / 16) % 2] ? Math.floor(s / 16) % 2 : this.rite.target
-            ]
-          : this.index,
+        k = this.rite?.foes ? 1 + this.rite.plan.pair[this.rite.twinSide(s)] : this.index,
         t = this.start + s * b * 0.5,
         bar = Math.floor(s / 16) % 8;
       const ch = harmony[k][bar],
@@ -317,6 +313,26 @@ class Cathedral {
         f = (n) => root * 2 ** (n / 12),
         bus = this.bus;
       const tone = (...args) => this.tone(bus, t, ...args);
+      // Strike marks follow the chart even when the pendulum displaces a beat.
+      // The response game already has a distinct pulse and a separate waiting beat.
+      if (this.chart && !this.chart.done && this.chart.kind !== "answer") {
+        const chart = this.chart;
+        const n = chart.notes.find(
+          (n) => !n.state && !n.phantom && Math.abs(n.time / chart.beat - s * 0.5) < 0.2,
+        );
+        if (n)
+          this.tone(
+            bus,
+            this.start + (n.time * b) / chart.beat,
+            1180,
+            0.107,
+            0.087,
+            "triangle",
+            0.003,
+            (n.lane - 1) * 0.34,
+            520,
+          );
+      }
       if (this.rite && scoreRite(this, this.rite, s, t, b, tone)) continue;
       const act = Math.ceil(k / 5),
         side = i % 8 ? 0.56 : -0.56;
