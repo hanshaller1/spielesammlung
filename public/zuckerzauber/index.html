@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#803751">
+<title>Zuckerzauber</title>
+<link rel="icon" href="icon.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="duel.js"></script>
+<script defer src="ritual.js"></script>
+<script defer src="score.js"></script>
+<script defer src="world.js"></script>
+<script defer src="game.js"></script>
+<script defer src="nights.js"></script>
+<script defer src="intro.js"></script>
+</head>
+<body>
+<div id="intro">
+<video playsinline preload="auto" aria-label="Die fliegende Torte" data-src="intro.mp4"></video>
+<div><button id="audible">♫ Ton an</button><button id="skip">Überspringen ›</button></div>
+</div>
+<div id="art"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main id="menu"></main>
+<div id="hud" hidden>
+ <div id="boss"><div id="name"></div><div id="health"><i></i><b></b></div></div>
+ <div id="vitals"><div id="blood"></div><span id="charge"></span><span id="boon"></span></div>
+ <div id="points"><strong></strong><span></span></div>
+ <button id="pause" aria-label="Pause">Ⅱ</button>
+ <div id="extra"></div>
+ <div id="lanes"><button aria-label="Links"></button><button aria-label="Mitte"></button><button aria-label="Rechts"></button></div>
+</div>
+</body></html>
