@@ -1,0 +1,206 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+const {
+  RiteDuel,
+  dayStamp,
+  dailyOrder,
+  itinerary,
+  arms,
+  hexes,
+  runGift,
+  healRun,
+  freshRun,
+  chants,
+  pairings,
+  answers,
+  shadowPhrases,
+  keepers,
+  massScore,
+  offerList,
+} = runInNewContext(
+  ["duel", "ritual"]
+    .map((name) => readFileSync(new URL("../public/totenglocke/" + name + ".js", import.meta.url), "utf8"))
+    .join("\n;") +
+    "\n;({RiteDuel,dayStamp,dailyOrder,itinerary,arms,hexes,runGift,healRun,freshRun,chants,pairings,answers,shadowPhrases,keepers,massScore,offerList})",
+);
+const make = (kind, plan = {}) => new RiteDuel({ level: 0, seed: 77, mode: 1, kind, ...plan }, () => {});
+function play(d) {
+  for (let i = 0; i < 2000 && !d.done; i++) {
+    const n = d.notes.find((n) => n.state === 0);
+    if (!n) {
+      if (d.kind === "mass") {
+        d.update(600);
+        break;
+      }
+      d.next();
+      continue;
+    }
+    if (n.phantom) d.update(n.time + 0.121);
+    else {
+      d.press(n.lane, n.time);
+      if (n.hold && !d.done) d.release(n.lane, n.end);
+    }
+  }
+  assert.ok(d.done && d.win, d.kind + " " + d.level);
+  assert.equal(d.failed, 0, d.kind + " " + d.level);
+  return d;
+}
+test("Dated trials use five distinct worlds, a fixed order and no recovery", () => {
+  const date = dayStamp(new Date(2026, 11, 22)),
+    ids = dailyOrder(date);
+  assert.equal(date, 20261222);
+  assert.deepEqual(ids, dailyOrder(date));
+  assert.notDeepEqual(ids, dailyOrder(date + 1));
+  assert.equal(new Set(ids.map((i) => Math.floor(i / 5))).size, 5);
+  for (const level of ids) {
+    const d = make("day", { level, max: 3, hp: 1 });
+    d.mend(2);
+    play(d);
+    assert.equal(d.hp, 1);
+  }
+});
+test("27 forks lead to 18 duels, nine stations and the final guardian", () => {
+  for (let seed = 1; seed < 95; seed++) {
+    const r = itinerary(seed);
+    assert.deepEqual(r, itinerary(seed));
+    assert.equal(r.length, 27);
+    assert.equal(r.filter((row) => row[0].enemy != null).length, 18);
+    assert.equal(r.at(-1)[0].enemy, 44);
+    assert.equal(new Set(r.filter((row) => row[0].stop != null).map((row) => row[0].stop)).size, 9);
+  }
+  const r = freshRun(10, 1, 1);
+  runGift(r, 0);
+  assert.equal(r.hp, 8);
+  runGift(r, 0, true);
+  assert.equal(r.hp, 2);
+  r.hp = 1;
+  runGift(r, 3, true);
+  healRun(r, 3);
+  assert.equal(r.hp, 1);
+  assert(!offerList(r, true).some((i) => [0, 3].includes(i)));
+});
+test("All guardian patterns, mixtures and pairs are beatable with precise inputs", () => {
+  for (const [level, b] of keepers.entries()) {
+    const before = JSON.stringify(b);
+    play(make("path", { level, life: b.life * 1.35 }));
+    play(make("night", { level, wins: 16, bpm: 142, mode: 2, curses: [1, 2], life: 175 }));
+    assert.equal(JSON.stringify(b), before);
+  }
+  for (const pair of pairings) {
+    const d = play(make("twins", { pair }));
+    assert.equal(d.foes[0] + d.foes[1], 0);
+  }
+});
+test("Three armour parts block the heart independently", () => {
+  const d = make("plate");
+  d.deal(40, 0);
+  d.deal(40, 0);
+  assert.equal(d.enemy, 42);
+  assert.equal(d.shell[0], 0);
+  assert.equal(d.shell[1], 12);
+  play(d);
+  assert(!d.shell.some(Boolean));
+});
+test("Chants spend one full charge, refuse bad melodies, affect combat", () => {
+  for (const [i, [sequence]] of chants.entries()) {
+    const d = make("night", { hp: 2, max: 6 });
+    assert(!d.cast(sequence, 0));
+    d.energy = d.need;
+    assert(!d.cast("222", 0));
+    assert(d.cast(sequence, d.beat * 4));
+    assert(!d.ready);
+    assert.equal(d.energy, 0);
+    if (i === 0) assert.equal(d.enemy, 46);
+    if (i === 1) assert.equal(d.hp, 4);
+    if (i === 2) assert(Math.abs(d.slowUntil / d.beat - 12) < 0.001);
+    if (i === 3) assert.equal(d.notes[0].state, 2);
+    if (i === 4) {
+      d.update(d.beat * 4);
+      assert.equal(d.ward, 3);
+      assert.equal(d.enemy, 60);
+    }
+  }
+});
+test("Nine responses progress through imitation, mirroring and reversal", () => {
+  const calls = answers(86, 0.65);
+  assert.equal(calls.length, 9);
+  assert.equal(calls[0].song.length, 3);
+  assert.equal(calls[8].song.length, 7);
+  for (const c of calls)
+    assert.deepEqual(
+      c.answer,
+      c.rule === 1 ? c.song.map((l) => 2 - l) : c.rule === 2 ? c.song.slice().reverse() : c.song,
+    );
+  assert.equal(play(make("answer")).hits, 43);
+});
+test("Mass lasts exactly ten minutes even with no input, and supports a flawless score", () => {
+  const d = make("mass");
+  d.update(599.99);
+  assert(!d.done);
+  assert(d.failed > 400);
+  d.update(600);
+  assert(d.win);
+  const played = play(make("mass"));
+  assert.equal(played.hits, massScore(0.625).length);
+  assert.equal(played.best, played.hits);
+});
+test("Wax falls with time, increases on a perfect strike and runs out", () => {
+  const d = make("wax", { wax: 0.45 });
+  d.update(2);
+  assert(d.wax < 0.45);
+  const n = d.notes[0],
+    wax = d.wax;
+  d.press(n.lane, n.time);
+  assert(d.wax > wax);
+  d.update(200);
+  assert(d.done && !d.win);
+});
+test("All seven weapons can fight, five curses include a single resurrection", () => {
+  assert.equal(arms.length, 7);
+  assert.equal(hexes.length, 5);
+  for (let weapon = 0; weapon < 7; weapon++)
+    play(make("path", { weapon, curses: [0, 1, 2, 3, 4], hp: 2, max: 2 }));
+  const d = make("night", { curses: [3], hp: 1 });
+  d.miss(d.notes[0], "late");
+  assert(d.plan.spent);
+  assert.equal(d.hp, 3);
+  d.hp = 1;
+  d.miss(d.notes[1], "late");
+  assert(d.done && !d.win);
+});
+test("Brother uses player intervals, vulnerable lane and recent spells", () => {
+  const profile = {
+    trace: [
+      [2, 1],
+      [0, 2],
+      [1, 1],
+    ],
+    misses: [4, 8, 2],
+    spells: ["012"],
+  };
+  const patterns = shadowPhrases(profile);
+  assert(patterns.some((s) => s.startsWith("20-1") && s[14] === "B"));
+  assert(patterns.some((s) => s.startsWith("0-1-2-")));
+  play(make("shadow", { patterns, life: 128 }));
+});
+test("Only plain blades fade under the curse, daily attacks keep their original symbols", () => {
+  for (let level = 0; level < keepers.length; level++) {
+    const regular = make("path", { level }),
+      cursed = make("path", { level, curses: [2] }),
+      daily = make("day", { level });
+    for (const d of [regular, cursed, daily]) for (let i = 1; i < keepers[level].bars.length; i++) d.next();
+    let count = 0;
+    for (const [i, n] of regular.notes.entries()) {
+      if (!n.phantom) count++;
+      const special = n.hold || n.gold || n.echo || n.mask || n.run || n.sun || n.phantom || n.ink;
+      const { fading: underCurse, ...curseSymbol } = cursed.notes[i];
+      const { fading: inDaily, ...dailySymbol } = daily.notes[i];
+      assert.deepEqual(curseSymbol, { ...n });
+      assert.deepEqual(dailySymbol, { ...n });
+      assert.equal(!!underCurse, !special);
+      assert.equal(!!inDaily, !n.ink && !n.phantom && count % 7 === 0);
+    }
+  }
+});
