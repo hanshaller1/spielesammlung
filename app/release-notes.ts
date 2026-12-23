@@ -9,6 +9,21 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.46",
+    title: "Kranichflug – Winde und Wunder",
+    date: "23. Dezember 2026",
+    changes: [
+      "Fliege als Papierkranich durch 36 Strecken in neun Akten. Steuere mit dem Finger oder der Tastatur, nutze Aufwinde und entdecke die Pfade hinter dem Wasserfall.",
+      "Sammle 108 Federn für neues Gefieder. Im Flugbuch findest du den Tagesflug, den Zen-Modus und den Geisterflug gegen deinen besten Zielflug.",
+      "Im Endlosflug steigt die Schwierigkeit alle zehn Ringe. Trage deinen Namen in die lokale Top 10 für Leicht, Normal oder Schwer ein.",
+    ],
+    commits: [
+      { id: "b3aa161", description: "Kranichflug für Browser und Offline-Spiel mit neun Akten, Flugbuch und Endlosflug" },
+      { id: "5c03d99", description: "Android-Fassung mit lokalem Spielstand" },
+      { id: "1993459", description: "Kranichflug auf der Startseite der Spielesammlung" },
+    ],
+  },
+  {
     version: "0.4.45",
     title: "Totenglocke – Der erste Schlag",
     date: "23. Dezember 2026",
