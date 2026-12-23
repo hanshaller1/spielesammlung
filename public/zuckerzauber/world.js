@@ -201,8 +201,12 @@ function veilOpacity(n, t) {
   const left = n.time - t - duel.beat * [0.32, 0.56, 0.73][duel.mode];
   return Math.max(0, Math.min(1, left / (duel.beat * 0.18)));
 }
+function ingredientOpacity(n, t) {
+  const guide = typeof prefs !== "undefined" && prefs.guides;
+  return Math.max(guide ? 0.52 : 0, veilOpacity(n, t));
+}
 function veiled(n, t) {
-  return veilOpacity(n, t) === 0;
+  return ingredientOpacity(n, t) === 0;
 }
 function emblemNote(n, size, hue, t) {
   ctx.scale(size, size);
@@ -269,10 +273,88 @@ function mixMask(n, x, z, p) {
   const target = origin + (x - origin) * turn;
   return W / 2 + (target - W / 2) * (0.54 + 0.46 * z);
 }
+const ingredients = typeof Image === "undefined" ? null : new Image();
+if (ingredients) ingredients.src = "ingredients.webp";
+function drawIngredient(n, t, p, size, hue, dx, dy) {
+  const tile = n.ice
+    ? 5
+    : n.run
+      ? 6
+      : n.mask
+        ? 7
+        : n.sun
+          ? 8
+          : n.ink
+            ? 9
+            : n.phantom
+              ? 4
+              : n.echo
+                ? 3
+                : n.hold
+                  ? 2
+                  : n.gold
+                    ? 1
+                    : 0;
+  const moving = !prefs.reduced;
+  const phase = p * 7 + n.time * 4;
+  const r = size * (n.mask ? 1.06 : n.run ? 0.81 : n.ice ? 0.95 : 0.87);
+  glow(0, 0, r * 1.6, hue, n.state === 1 ? 0.7 : 0.38);
+  if (n.hold) {
+    const left = Math.max(0, Math.min(1, (n.end - t) / (n.end - n.time)));
+    if (!n.ice) {
+      ctx.save();
+      ctx.rotate(-Math.atan2(dx, dy));
+      const tail = Math.hypot(dx, dy) * 0.56 * left;
+      ctx.lineCap = "round";
+      line(0, 0, 0, -tail, r * 0.47, "#fff9e6");
+      line(0, 0, 0, -tail, r * 0.37, "#1099d5");
+      line(-r * 0.06, 0, -r * 0.06, -tail, r * 0.14, "#85faff");
+      ctx.restore();
+    }
+    if (n.state === 1) {
+      ring(size * 1.03, "#194b78", size * 0.14);
+      ring(size * 1.03, "#d4ffff", size * 0.1, -TAU / 4, TAU * (left - 0.25));
+    }
+  } else if (moving && !n.phantom) {
+    for (let j = 0; j < 3; j++) {
+      const age = (p * 3 + j / 3) % 1;
+      const x = -dx * age * 0.17 + size * Math.sin(phase + j * 7) * 0.43;
+      const y = -dy * age * 0.17 - size * 0.57;
+      star(x, y, size * 0.14 * (1 - age), j === 1 ? hue : "#fff6bf");
+    }
+  }
+  ctx.save();
+  if (moving && !n.phantom && !n.echo && !n.hold)
+    ctx.rotate(n.sun ? 1.2 * p : Math.sin(phase) * (n.mask ? 0.39 : 0.18));
+  ctx.shadowColor = "#4a1236b3";
+  ctx.shadowOffsetY = size * 0.085;
+  ctx.shadowBlur = size * 0.13;
+  ctx.drawImage(ingredients, (tile % 4) * 256, Math.floor(tile / 4) * 256, 256, 256, -r, -r, r * 2, r * 2);
+  ctx.restore();
+  if (n.echo || tile === 2) {
+    ctx.scale(size, size);
+    if (n.echo) {
+      for (let j = 0; j < 3 - n.echo; j++) {
+        const y = n.echo === 2 ? 0 : (j - 0.5) * 0.34;
+        poly(
+          [-0.32, y - 0.17, 0, y, 0.32, y - 0.17, 0.32, y + 0.035, 0, y + 0.23, -0.32, y + 0.035],
+          "#403261",
+        );
+      }
+    } else
+      for (const j of [-1, 1]) {
+        line(0.14 * j, -0.23, 0.14 * j, 0.23, 0.18, "#0685ae");
+        line(0.14 * j, -0.23, 0.14 * j, 0.23, 0.115, "#fff");
+      }
+  } else if (moving && !n.phantom) {
+    const glint = Math.max(0, Math.sin(phase * 1.6));
+    star(-r * 0.49, -r * 0.51, r * 0.18 * glint, "#fffdec");
+  }
+}
 function blade(n, t) {
   const l = n.lane,
     p = Math.min(1, (t - n.time) / duel.lead + 1);
-  const visibility = veilOpacity(n, t);
+  const visibility = ingredientOpacity(n, t);
   if (p < 0 || !visibility) return;
   const x = laneX(l),
     sy = H * (portrait ? 0.39 : 0.44),
@@ -286,6 +368,11 @@ function blade(n, t) {
   ctx.save();
   ctx.globalAlpha *= Math.min(1, p * 6) * visibility;
   ctx.translate(px, py);
+  if (ingredients?.naturalWidth) {
+    drawIngredient(n, t, p, size, hue, x - sx, Y - sy);
+    ctx.restore();
+    return;
+  }
   if (n.ice || n.run || n.sun || n.mask || n.ink) {
     emblemNote(n, size, hue, t);
     ctx.restore();
@@ -389,7 +476,7 @@ function berry(x, y, r) {
 // after an early input, so it cannot consume a second tap or obscure the next beat.
 function finishFlight(n, t) {
   if (duel.kind === "answer" || n.state !== 2 || n.time < t - 0.035 || veiled(n, t)) return;
-  landings.push({ note: n, start: t, arrival: t + Math.max(0, Math.min(0.075, n.time - t)) });
+  landings.push({ note: n, start: t, arrival: Math.max(t, n.time) });
 }
 function drawLandings(t) {
   for (let i = landings.length - 1; i >= 0; i--) {

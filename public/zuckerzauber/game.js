@@ -12,6 +12,7 @@ const def = {
   relaxed: false,
   reduced: matchMedia("(prefers-reduced-motion:reduce)").matches,
   offset: 0,
+  guides: true,
   help: true,
 };
 function read(key, fallback) {
@@ -496,7 +497,7 @@ const lessons = [
     title: "Tinte",
     level: 35,
     bar: "G---I---H---I---",
-    hint: "Merke dir die Spur, bevor die Feder verschwindet. Tippe dort, wenn sich die Ringe schließen.",
+    hint: "Ohne Merkhilfe verschwindet die Feder. Merke dir die Spur. Tippe dort, wenn sich die Ringe schließen.",
   },
   {
     title: "Doppelton & Echo",
@@ -577,10 +578,13 @@ function settings() {
       '<label>Ohne Herzverlust in den 9 Welten<input id="relaxed" type="checkbox" ' +
       (prefs.relaxed ? "checked" : "") +
       "></label>" +
+      '<label>Merkhilfe · verblassende Zutaten sichtbar lassen<input id="guides" type="checkbox" ' +
+      (prefs.guides ? "checked" : "") +
+      "></label>" +
       '<label>Weniger Bewegung<input id="reduced" type="checkbox" ' +
       (prefs.reduced ? "checked" : "") +
       "></label>" +
-      "<p>Bei verzögertem Kopfhörerton den Bildversatz erhöhen. Musik und Eingabe laufen dann wieder zusammen.</p>" +
+      "<p>Bei 0 ms gleicht das Spiel die Tonverzögerung automatisch aus, wenn dein Gerät sie meldet. Bei späterem Ton kannst du den Versatz selbst erhöhen.</p>" +
       back(),
   );
 }

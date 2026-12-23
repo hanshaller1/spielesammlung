@@ -546,7 +546,7 @@ const keepers = [
     bpm: 84,
     life: 104,
     words: "Psst! Hier rascheln die Bücher von selbst. Zwischen den Seiten wachsen Blaubeeren.",
-    tip: "Weiße Federn verschwinden kurz vor dem Ziel. Merke dir den Kreis und tippe beim Ringschluss.",
+    tip: "Weiße Federn verblassen kurz vor dem Ziel. Merke dir den Kreis und tippe beim Ringschluss.",
     bars: [
       "G---1---I---B---",
       "H---2---G---1---",
@@ -582,7 +582,7 @@ const keepers = [
     bpm: 102,
     life: 148,
     words: "Die längste Geschichte der Welt passt in diese Rolle. Man muss sie nur fest genug wickeln.",
-    tip: "Federn verschwinden, Blätter bleiben sichtbar. Grüne Folgen in drei kurzen Schlägen spielen.",
+    tip: "Federn verblassen, Blätter bleiben sichtbar. Grüne Folgen in drei kurzen Schlägen spielen.",
     bars: [
       "v---H---w---A---",
       "I---1-0-u---B---",
