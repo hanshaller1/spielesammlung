@@ -19,6 +19,13 @@ const games: Array<{
     meta: "45 Rezepte · 9 Spielmodi · 18 Feste",
   },
   {
+    href: sitePath("/totenglocke/index.html"),
+    image: `${publicBasePath}/totenglocke/zeichen.svg`,
+    title: "Totenglocke",
+    description: "Pariere im Takt und folge deinem Bruder bis über den letzten Glockenturm.",
+    meta: "9 Kapitel · 45 Wächter · 18 Enden",
+  },
+  {
     href: sitePath("/fang-den-stern"),
     image: `${publicBasePath}/startseite/fang-den-stern.svg`,
     title: "Fang den Stern!",
