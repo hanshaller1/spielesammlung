@@ -9,6 +9,23 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.47",
+    title: "Zuckerzauber – Momo gibt den Takt an",
+    date: "23. Dezember 2026",
+    changes: [
+      "Erdbeeren, Macarons und Bonbons funkeln auf ihrem Weg zum Teller. Die neue Merkhilfe lässt auch verblassende Zutaten sichtbar. Du kannst sie in den Optionen ausschalten.",
+      "Bei „Sing mit Momo“ siehst du genau, wann du warten und wann du einsetzen sollst. Das Spiel berücksichtigt die gemeldete Tonverzögerung und den Zeitpunkt deiner Berührung.",
+      "Beim Rezeptpaar bleiben die Zutaten einer laufenden Folge im Spiel. Im Kerzenmodus bekommst du für jeden richtigen Ton Wachs zurück.",
+      "Alle 45 Rezepte haben eigene Melodiefolgen. Auch im großen Konzert wechseln sich neue Motive ab.",
+    ],
+    commits: [
+      { id: "c0c1d5a", description: "Illustrierte Zutaten, vollständige Flugbahnen und optionale Merkhilfe" },
+      { id: "a1aa290", description: "Eingabezeit, Momo, Rezeptpaare und Kerzenlauf mit zusätzlichen Tests" },
+      { id: "706b5af", description: "Melodien, Klangfarben und musikalische Signale auf den Spielschlägen" },
+      { id: "9a3f5c6", description: "Android-Version 1.0.1" },
+    ],
+  },
+  {
     version: "0.4.46",
     title: "Kranichflug – Winde und Wunder",
     date: "23. Dezember 2026",
