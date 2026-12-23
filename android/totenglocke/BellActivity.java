@@ -1,6 +1,7 @@
 package de.spielesammlung.totenglocke;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.*;
@@ -14,6 +15,7 @@ public final class BellActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         game = new WebView(this);
+        game.setBackgroundColor(0xff000000);
         game.setKeepScreenOn(true);
         WebSettings settings = game.getSettings();
         settings.setAllowFileAccess(false);
@@ -22,6 +24,12 @@ public final class BellActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setDomStorageEnabled(true);
+        // Show only the film's own opening frame while the WebView decodes.
+        game.setWebChromeClient(new WebChromeClient() {
+            @Override public Bitmap getDefaultVideoPoster() {
+                return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            }
+        });
         game.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true;

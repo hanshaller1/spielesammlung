@@ -2,6 +2,12 @@
 
 Ein deutsches Rhythmusspiel mit 45 Duellen in neun Kapiteln, 18 Ausgängen und einem Epilog. Alle Bilder, Schriften, Klänge und Spielfunktionen laufen lokal. Der Browser speichert Kampagne und Rangliste je Schwierigkeitsgrad auf dem Gerät. Die App hat einen eigenen Speicher. Es gibt keinen Abgleich.
 
+## Version 1.3.4 · Im Takt
+
+Beim Start bleibt das erste Bild der passenden Filmfassung sichtbar, bis das Video läuft und ein Bild bereitsteht. Ton und Überspringen funktionieren schon während des Ladens.
+
+Früh getroffene Zeichen fliegen bis zum vorgesehenen Schlag weiter. Bei den Verdammten übernimmt der verbleibende Wächter die bereits angekündigten Angriffe. Ein Tipp vor dem Trefferfenster verbraucht keine Note. Ein verspäteter Tipp auf die vorige Spur kostet kein zweites Leben. Kurze Schlagmarken begleiten die Einsätze, auch beim Fluch des Pendels.
+
 ## Version 1.3.3 · Der erste Schlag
 
 Beim Laden der Seite oder einem Kaltstart der App läuft ein neunsekündiger Film mit eigenem Stereoton. Die Startausrichtung bestimmt die Fassung. Im Querformat spielt `intro.mp4` mit 1920 × 1080 Pixeln, im Hochformat `hoch.mp4` mit 900 × 1600 Pixeln. Beide enthalten 270 Bilder bei 30 Bildern pro Sekunde. Das Video ist lokal in der Offline-Datei und der Android-App enthalten.
@@ -19,8 +25,8 @@ Auf dem Titelbild öffnet **Spielmodi** die neun Prüfungen. Die Kampagne bleibt
 | Tägliches Urteil | Fünf Gegner je lokalem Kalendertag, drei Leben, Rittertempo, Totenklinge und keine Heilung. Jeder siebte echte Angriff verblasst. |
 | Die Totenmesse | Zehn Minuten, sechs Sätze, 824 Einsätze. Du spielst die Oberstimme. Verpasste Noten beeinflussen die Wertung. |
 | Die Verdammten | Neun Gegnerpaare. Mit 1 und 2 oder per Fingertipp auf den Namen wechselst du das Ziel. Der rote Strich zeigt den Angreifer. |
-| Die letzte Kerze | Perfekte Treffer füllen Wachs nach. Im Dunkeln wird die Musik dumpfer. |
-| Die zweite Stimme | Neun Folgen mit drei bis sieben Tönen nachspielen. Erst normal, dann links und rechts vertauscht, schließlich rückwärts. |
+| Die letzte Kerze | Die ersten zwei Schläge kosten kein Wachs. Richtige Treffer erstatten die verbrauchte Zeit, perfekte geben zusätzliches Wachs. Fehler kosten Wachs. |
+| Die zweite Stimme | Nach dem Vorspiel einen Schlag warten. Ab „Jetzt du“ in Runde 1–3 wie gehört spielen, in 4–6 links und rechts tauschen und in 7–9 die Folge rückwärts spielen. |
 | Gebrochene Glocke | Links und rechts die Schultern, in der Mitte die Maske zerstören. Erst danach wird das Herz verwundbar. |
 | Dein Bruder | Nach drei verschiedenen besiegten Wächtern und zwölf Treffern. Gespeichert werden lokal bis zu 96 Treffer mit gerundeten Zeitabständen, Fehlerzahlen je Spur und die letzten drei Gegenmelodien. |
 
@@ -57,7 +63,7 @@ Alte Speicherstände aus 1.0 und 1.1 bleiben unter derselben Browseradresse bzw.
 Die Browserfassung liegt unter `public/totenglocke/index.html`. Die gebündelte Datei `outputs/totenglocke/Totenglocke.html` lässt sich direkt im Browser öffnen. Erst die erste Interaktion startet Web Audio.
 
 - A, S und D oder links, unten und rechts treffen die drei Siegel. Auf dem Touchscreen in die entsprechende Spur tippen, wenn die Klingenspitze die Mitte des Siegels erreicht. Der Kreis schließt sich zum Schlag.
-- Rot parieren, Gold kontern, Blau bis zum Erlöschen halten. Der Glockenschlag belohnt perfekte Treffer. Esc pausiert. Unter Optionen lässt sich der Bildversatz für Bluetooth anpassen.
+- Rot parieren, Gold kontern, Blau bis zum Erlöschen halten. Der Glockenschlag belohnt perfekte Treffer. Esc pausiert. Bei 0 ms Bildversatz nutzt Totenglocke die vom Gerät gemeldete Tonverzögerung, sofern verfügbar. Ein eigener Wert in den Optionen ersetzt die Automatik, zum Beispiel bei Bluetooth-Kopfhörern.
 - Über den Kapitelnamen über dem Startknopf lassen sich alle neun Geschichten direkt wählen. Jedes Kapitel besitzt eigene Gaben, Freischaltungen und zwei Enden. Der ursprüngliche Spielstand bleibt in der Brandnacht erhalten.
 - In der Unterstadt violette Kreuze unberührt lassen. Im Uhrwerk Silber zweimal tippen, mit genau einem Schlag Abstand. Gekreuzte Flugbahnen enden auf dem leuchtenden Siegel.
 - Pilger, Ritter und Verdammt haben eigene Spielstände. Der Einzelkampf unter „Wächter“ ist für Bestwerte ohne Gaben gedacht. Jeder Kampagnensieg öffnet den nächsten Kampf. Nach dem letzten Urteil kann die Geschichte wiederholt werden.
