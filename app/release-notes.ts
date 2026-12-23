@@ -9,6 +9,21 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.45",
+    title: "Totenglocke – Der erste Schlag",
+    date: "23. Dezember 2026",
+    changes: [
+      "Folge deinem Bruder durch neun düstere Kapitel. Pariere im Takt, stelle dich 45 Wächtern und entdecke 18 verschiedene Enden.",
+      "In neun weiteren Spielmodi kämpfst du gegen Wächterpaare, spielst die Totenmesse oder trittst gegen deinen Bruder an, der sich deine Schlagfolgen merkt.",
+      "Ein kurzer Film eröffnet das Spiel. Im Übungsraum kannst du sechs Techniken ohne Lebensverlust trainieren, darunter Doppelton und Echo.",
+    ],
+    commits: [
+      { id: "bf31e7f", description: "Totenglocke für Browser und Offline-Spiel mit Musik, Spielmodi und Intro" },
+      { id: "1b154ff", description: "Android-Fassung mit eigenen Spielständen und Intro im Hoch- und Querformat" },
+      { id: "47e1f30", description: "Totenglocke auf der Startseite der Spielesammlung" },
+    ],
+  },
+  {
     version: "0.4.44",
     title: "Zuckerzauber und die fliegende Backstube",
     date: "23. Dezember 2026",
