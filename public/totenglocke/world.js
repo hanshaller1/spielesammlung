@@ -340,24 +340,22 @@ function blade(n, t) {
   if (n.gold) poly([0, -1.03, -0.21, -1.31, 0, -1.58, 0.21, -1.31], "#fff7bf", "#ff9708", 0.06);
   ctx.restore();
 }
-// Judgement stays immediate. Only the artwork travels the last few pixels
-// after an early input, so it cannot consume a second tap or obscure the next beat.
+// Input is final, but its artwork keeps the original trajectory and beat.
 function finishFlight(n, t) {
   if (duel.kind === "answer" || n.state !== 2 || n.time < t - 0.035 || veiled(n, t)) return;
-  landings.push({ note: n, start: t, arrival: t + Math.max(0, Math.min(0.075, n.time - t)) });
+  landings.push({ note: n, arrival: Math.max(t, n.time) });
 }
 function drawLandings(t) {
   for (let i = landings.length - 1; i >= 0; i--) {
-    const { note, start, arrival } = landings[i];
+    const { note, arrival } = landings[i];
     const fade = Math.max(0, t - arrival) / 0.07;
     if (fade >= 1) {
       landings.splice(i, 1);
       continue;
     }
-    const progress = t >= arrival ? 1 : Math.max(0, (t - start) / (arrival - start));
     ctx.save();
     ctx.globalAlpha = 1 - fade;
-    blade(note, start + (note.time - start) * progress);
+    blade(note, t);
     ctx.restore();
   }
 }
