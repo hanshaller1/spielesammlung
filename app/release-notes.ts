@@ -9,6 +9,20 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.50",
+    title: "Zuckerzauber – Zwei Stimmen im Takt",
+    date: "23. Dezember 2026",
+    changes: [
+      "Beim Doppelbacken wechseln Melodie und Begleitung jetzt gemeinsam. Die Begleitung kommt aus der Richtung des jeweils anderen Rezepts.",
+      "In „Momos Lied“ spielt die zweite Stimme auch während der Zeitlupe die passenden Töne und hält die Pausen ein.",
+    ],
+    commits: [
+      { id: "52b3f92", description: "Gemeinsamer Wechsel der Stimmen und passende Stereoseite für alle neun Rezeptpaare" },
+      { id: "2052649", description: "Momos Gegenstimme bei halbem Tempo und Tests für den Tempowechsel" },
+      { id: "6dec8ad", description: "Android-Version 1.0.3" },
+    ],
+  },
+  {
     version: "0.4.49",
     title: "Totenglocke – Im Takt",
     date: "23. Dezember 2026",
