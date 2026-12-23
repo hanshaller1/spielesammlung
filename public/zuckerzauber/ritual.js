@@ -69,13 +69,13 @@ const trials = [
     "wax",
     "Lichterfest",
     "kerze",
-    "Solange die Kerze leuchtet, kannst du backen. Jeder perfekte Ton verlängert die Zeit. Bei einem Patzer wird die Kerze kleiner.",
+    "Jeder richtige Ton gibt dir die Zeit seit der letzten Zutat zurück. Perfekte Töne schenken extra Wachs. Fehler kosten Wachs.",
   ],
   [
     "answer",
     "Sing mit Momo",
     "stimme",
-    "Höre die Tonfolge und spiele sie im gleichen Puls zurück. Später musst du links und rechts tauschen oder rückwärts antworten.",
+    "Höre die Tonfolge und spiele sie im gleichen Puls zurück. Runde 1–3 genau so. Runde 4–6 links und rechts tauschen. Runde 7–9 vom letzten Ton zum ersten.",
   ],
   [
     "plate",
@@ -310,6 +310,7 @@ class RiteDuel extends Duel {
     this.timing = 0;
     this.wax = 1;
     this.elapsed = 0;
+    this.waxCredit = 0;
     this.index = 0;
     if (k === "mass") {
       this.beat = 0.625;
@@ -319,7 +320,9 @@ class RiteDuel extends Duel {
     } else if (k === "answer") {
       this.calls = answers(p.seed, this.beat);
       this.notes = [].concat(
-        ...this.calls.map((c, i) => c.answer.map((l, j) => noteAt(l, c.play + j * this.beat, { round: i }))),
+        ...this.calls.map((c, i) =>
+          c.answer.map((l, j) => noteAt(l, c.play + j * this.beat, { round: i, slot: j })),
+        ),
       );
       this.count = this.enemy = this.boss.life = this.notes.length;
     } else {
@@ -391,7 +394,11 @@ class RiteDuel extends Duel {
   update(t) {
     if (this.done) return;
     if (this.kind === "wax") {
-      this.wax = Math.max(0, this.wax - Math.max(0, t - this.elapsed) * 0.0085);
+      // The first two count-in beats are free. Clean play must be sustainable
+      // even when a recipe has long rests or the player skips optional suns.
+      const cost = Math.max(0, t - Math.max(this.elapsed, 2 * this.beat)) * 0.0085;
+      this.waxCredit += cost;
+      this.wax = Math.max(0, this.wax - cost);
       this.elapsed = Math.max(this.elapsed, t);
       if (this.wax <= 0) {
         this.finish(false);
@@ -426,7 +433,9 @@ class RiteDuel extends Duel {
       this.foes[i] = Math.max(0, this.foes[i] - dmg);
       if (!this.foes[i]) {
         this.target = 1 - i;
-        for (const n of this.notes) if (n.source === i && !n.state) n.state = 2;
+        // Keep the entire announced phrase playable. Future phrases are
+        // selected by next() from the remaining recipe.
+        for (const n of this.notes) if (n.source === i && !n.state) n.source = this.target;
       }
       this.enemy = this.foes[0] + this.foes[1];
     } else if (this.shell && this.shell.some(Boolean)) {
@@ -439,7 +448,10 @@ class RiteDuel extends Duel {
     const k = this.kind,
       arm = this.weapon;
     if (k === "mass" || k === "answer") {
-      if (k === "answer") this.enemy--;
+      if (k === "answer") {
+        this.enemy--;
+        (this.calls[n.round].results ??= [])[n.slot] = true;
+      }
       return damage;
     }
     if (perfect) this.energy = Math.min(this.need, this.energy + 1);
@@ -455,7 +467,10 @@ class RiteDuel extends Duel {
       else this.combo = Math.max(0, this.combo - 3);
     }
     if (this.combo >= 50) damage += 3;
-    if (k === "wax" && perfect) this.wax = Math.min(1, this.wax + 0.018);
+    if (k === "wax") {
+      this.wax = Math.min(1, this.wax + this.waxCredit + (perfect ? 0.018 : 0));
+      this.waxCredit = 0;
+    }
     this.deal(damage, n.lane);
     return damage;
   }
@@ -477,7 +492,10 @@ class RiteDuel extends Duel {
       this.combo = 0;
       this.failed++;
       n.state = 2;
-      if (this.kind === "wax") this.wax = Math.max(0, this.wax - 0.107);
+      if (this.kind === "wax") {
+        this.waxCredit = 0;
+        this.wax = Math.max(0, this.wax - 0.107);
+      }
       this.emit(kind, n);
       if (this.wax <= 0) this.finish(false);
       return;
@@ -487,15 +505,39 @@ class RiteDuel extends Duel {
       this.plan.spent = true;
       this.emit("reborn", n);
     }
-    if (this.kind === "answer") this.enemy--;
+    if (this.kind === "answer") {
+      this.enemy--;
+      (this.calls[n.round].results ??= [])[n.slot] = false;
+    }
     super.miss(n, kind);
     if (this.kind === "answer" && !this.done && this.enemy === 0) this.finish(true);
   }
-  press(lane, t) {
-    const n = this.notes.find((n) => !n.state);
-    if (n) n.delta = t - n.time;
-    if (this.kind === "answer" && n && t < n.time - this.window) return;
-    super.press(lane, t);
+  // Use one timeline for the score, the screen and input. "Ready" is
+  // a full beat of rest, not the first response note.
+  answerAt(t) {
+    const index = this.calls.findIndex((c) => t < c.end - 1e-7);
+    if (index < 0) return { phase: "rest", round: this.calls.length - 1, slot: -1 };
+    const c = this.calls[index];
+    const pos = (t - c.start) / this.beat;
+    const slot = Math.floor(pos + 1e-7);
+    const reply = Math.floor((t - c.play) / this.beat + 1e-7);
+    const phase =
+      slot < 0
+        ? "listen"
+        : slot < c.song.length
+          ? "call"
+          : reply < 0
+            ? "ready"
+            : reply < c.answer.length
+              ? "reply"
+              : "rest";
+    return {
+      phase,
+      round: index,
+      slot: phase === "reply" ? reply : slot,
+      lane: phase === "call" ? c.song[slot] : undefined,
+      pulse: Math.max(0, pos - slot),
+    };
   }
   get ready() {
     return (

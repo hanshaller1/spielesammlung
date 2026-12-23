@@ -296,7 +296,9 @@ function explore(kind) {
     go = main("journey", "Fortsetzen") + btn("discard", "Neue Reise", "back");
     extra = "<p>" + legacy.journey.wins + " von 18 fertig · " + arms[legacy.journey.weapon][0] + "</p>";
   }
-  if (kind === "answer") extra = "<p>Drei bis sieben Töne. Die Ringe zeigen den Puls deiner Antwort.</p>";
+  if (kind === "answer")
+    extra =
+      "<p>Hör zu, warte einen Schlag und tippe bei „Jetzt du“. Runde 1–3 genau so, 4–6 links und rechts tauschen, 7–9 von hinten nach vorn.</p>";
   if (kind === "plate") extra = "<p>Links Doppelschlag · Mitte Pause · Rechts Doppelschlag</p>";
   const scoreKey = boardKey(kind, day);
   const table = legacy.scores[scoreKey] || [];
@@ -699,6 +701,15 @@ function endTrial(win) {
       r.best +
       " in Folge</p>" +
       detail +
+      (!win
+        ? "<p>" +
+          (k === "wax" ? "Die Kerze ist erloschen." : "Keine Herzen mehr.") +
+          " Runde " +
+          (r.wins + 1) +
+          " · " +
+          d.failed +
+          " Fehler in dieser Runde</p>"
+        : "") +
       main("trial-" + k, "Noch einmal") +
       back("trials", "Spielmodi") +
       btn("ranks", "Bestenliste", "back"),
@@ -921,7 +932,7 @@ function closeCast() {
   riteRefresh();
 }
 function tempo(b) {
-  const now = music.c.currentTime;
+  const now = music.c.currentTime - outputDelay(music, performance.now());
   music.start = now - ((now - music.start) * b) / music.beat;
   music.beat = b;
 }
@@ -1042,11 +1053,20 @@ function scoreRite(m, d, s, t, b, tone) {
   if (d.kind === "answer") {
     if (i === 0) tone(65.406, 0.13, 8 * b, "bow", 0.47);
     if (s % 2 === 0) {
-      const c = d.calls.find((c) => s * b * 0.5 >= c.start - 0.001 && s * b * 0.5 < c.end - 0.001);
-      const pos = c ? Math.round(s * 0.5 - c.start / b) : -1;
-      tone(i % 4 ? 680 : 980, 0.125, 0.095, "triangle", 0.003, 0, 350);
-      if (c && c.song[pos] != null) {
-        const l = c.song[pos],
+      const frame = d.answerAt(s * d.beat * 0.5);
+      if (frame.phase === "ready") tone(430, 0.21, 0.17, "triangle", 0.003, 0, 180);
+      else
+        tone(
+          frame.phase === "reply" ? 1120 : 800,
+          frame.phase === "reply" ? 0.19 : 0.09,
+          0.095,
+          "triangle",
+          0.003,
+          0,
+          350,
+        );
+      if (frame.phase === "call") {
+        const l = frame.lane,
           hz = [261.63, 329.63, 392][l];
         tone(hz, 0.29, 0.88, "voice", 0.017, (l - 1) * 0.55);
         tone(hz * 2, 0.12, 0.8, "sine", 0.004, (1 - l) * 0.4);
@@ -1097,52 +1117,50 @@ function trialFrame(t) {
 }
 function drawAnswer(t) {
   const d = duel,
-    b = d.beat,
-    c = d.calls.find((c) => t < c.end) || d.calls[d.calls.length - 1],
-    pos = (t - c.start) / b;
-  const reply = t >= c.play - b,
-    idx = Math.floor(pos),
-    l = c.song[idx];
-  const title = reply ? "Antworte" : "Hör zu";
-  label(
-    title + " · " + ["gleich", "gespiegelt", "rückwärts"][c.rule],
-    W / 2,
-    H * 0.44,
-    U * 0.056,
-    "#ffe5ae",
-    "Baloo",
-  );
-  const count = reply
-    ? c.song.length - d.notes.filter((n) => !n.state && n.round === d.calls.indexOf(c)).length
-    : idx + 1;
-  for (let j = 0; j < c.song.length; j++)
+    frame = d.answerAt(t),
+    c = d.calls[frame.round];
+  const { phase, slot, pulse, lane } = frame;
+  const cue = {
+    listen: "Gleich geht’s los",
+    call: "Hör zu",
+    ready: "Einen Schlag warten",
+    reply: "Jetzt du!",
+    rest: "Kleine Pause",
+  }[phase];
+  const rule = ["Genau so", "Links und rechts tauschen", "Von hinten nach vorn"][c.rule];
+  label("Runde " + (frame.round + 1) + "/9 · " + rule, W / 2, H * 0.325, U * 0.041, "#fff5cd");
+  label(cue, W / 2, H * 0.425, U * 0.065, phase === "reply" ? "#adffe4" : "#ffe6a5");
+  for (let j = 0; j < c.song.length; j++) {
+    const result = c.results?.[j];
+    const current = (phase === "call" || phase === "reply") && j === slot;
+    const color = result === false ? "#ffc3cc" : result ? "#93ffe5" : current ? "#fff" : "#e7bd94";
     label(
-      "◆",
-      W / 2 + (j - (c.song.length - 1) / 2) * R * 0.65,
+      result === false ? chantCode(String(c.answer[j])) : result ? "✓" : current ? "●" : "○",
+      W / 2 + (j - (c.song.length - 1) / 2) * R * 0.77,
       H * 0.53,
-      R * 0.39,
-      j < count ? "#ffd692" : "#715446",
+      R * (current ? 0.56 : 0.4),
+      color,
     );
-  const next = d.notes.find((n) => !n.state);
+  }
   for (const a of lanes) {
     sigil(a, t, null);
     ctx.save();
     ctx.translate(laneX(a), Y);
-    if (!reply && a === l) {
-      const lum = 1 - (pos - idx);
-      glow(0, 0, R * 2.7, "#ffab40", lum);
-      ring(R * 1.12, "#fff4bf", 4);
-      label(chantCode(String(a)), 0, -1.7 * R, R * 0.72, "#fff7dd");
-    } else if (reply && next && next.time - t <= b) {
+    if (phase === "call" && a === lane && pulse < 0.82) {
+      glow(0, 0, R * 2.7, "#ffab40", 1 - pulse);
+      ring(R * (1.02 + 0.27 * pulse), "#fff4bf", 4);
+      label(chantCode(String(a)), 0, -1.5 * R, R * 0.64, "#fff7dd");
+    } else if (phase === "reply" || phase === "ready") {
+      const wait = phase === "ready" ? 1 - pulse : Math.min(pulse, 1 - pulse);
       ring(
-        R * (1.07 + Math.max(0, (next.time - t) / b) * 0.57),
-        next.time - t <= d.window ? "#fff1c8" : "#bea167",
+        R * (1.07 + wait * 0.63),
+        phase === "reply" && wait * d.beat <= d.window ? "#a5ffe9" : "#ffe6a5",
         3,
       );
     }
     ctx.restore();
   }
-  if (toastTime > 0) label(toast, W / 2, H * 0.33, U * 0.046, toastHue);
+  if (toastTime > 0 && phase !== "call") label(toast, W / 2, H * 0.61, U * 0.044, toastHue);
 }
 function trialArena(t, now) {
   const d = duel;

@@ -894,6 +894,10 @@ class Duel {
     if (this.enemy <= 0) this.finish(true);
   }
   miss(n, kind) {
+    if (kind === "late") {
+      this.lastMissLane = n.lane;
+      this.lastMissTime = n.time + this.window;
+    }
     n.state = 2;
     this.failed++;
     if (this.guard) {
@@ -942,17 +946,50 @@ class Duel {
       }
       return;
     }
-    const n = this.notes.find((n) => n.state === 0);
-    if (!n || t < n.time - this.window - 0.22) return;
+    // Do not turn a stray or late tap into a miss on the next, still distant beat.
+    const first = this.notes.find((n) => n.state === 0);
+    if (!first || first.time - t > this.window) return;
+    let n = first;
+    for (const candidate of this.notes) {
+      if (candidate.time - t > this.window) break;
+      // Preserve the first valid strike of fast repetitions on the same lane.
+      if (n.lane === lane && !n.sun && !n.phantom) break;
+      if (candidate.state || candidate.lane !== lane || candidate.phantom) continue;
+      if (Math.abs(t - candidate.time) < Math.abs(t - n.time) || ((n.sun || n.phantom) && n.lane !== lane))
+        n = candidate;
+    }
+    if (
+      n === first &&
+      n.lane !== lane &&
+      this.lastMissLane === lane &&
+      t - this.lastMissTime < 0.095 &&
+      t < n.time
+    )
+      return;
+    // A correctly timed tap can belong to the next beat while an optional
+    // sun is still on the plate. Retire only notes whose beat has passed.
+    if (n !== first)
+      for (const prev of this.notes) {
+        if (prev === n) break;
+        if (prev.state || prev.time > t) continue;
+        if (prev.sun) prev.state = 2;
+        else if (prev.phantom) {
+          prev.state = 2;
+          this.score += 75;
+          this.emit("dodge", prev);
+        } else this.miss(prev, "late");
+        if (this.done) return;
+      }
     if (n.phantom) {
       this.miss(n, "trap");
       return;
     }
-    const delta = t - n.time;
-    if (delta < -this.window || n.lane !== lane) {
-      this.miss(n, delta < -this.window ? "early" : "wrong");
+    if (n.lane !== lane) {
+      this.miss(n, "wrong");
       return;
     }
+    const delta = t - n.time;
+    n.delta = delta;
     n.perfect = Math.abs(delta) < [0.115, 0.09, 0.07][this.mode];
     if (n.hold) {
       this.held.set(lane, n);
