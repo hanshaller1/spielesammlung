@@ -83,3 +83,37 @@ test("Both voices in all nine pairs switch after the count-in and pan the accomp
     }
   }
 });
+
+test("Momo follows the played notes and rests before, during and after eight slow beats", () => {
+  const { start, shadowPhrases, tempo, trialFrame } = transport();
+  for (const mode of [0, 1, 2])
+    for (const dense of [false, true]) {
+      const trace = dense ? Array.from({ length: 48 }, (_, i) => [i % 3, 1]) : [];
+      const patterns = shadowPhrases({ trace, misses: [1, 0, 0], spells: [] });
+      const { d, m, tick } = start({ kind: "shadow", level: 44, life: 500, bpm: 110, mode, patterns });
+      const trigger = dense ? 13 : 19;
+      for (let s = 0; s < 52; s++) {
+        const t = (s / 2 - 0.16) * d.beat;
+        m.c.currentTime = m.start + (s / 2 - 0.16) * m.beat;
+        d.update(t);
+        if (s === trigger) {
+          assert(d.cast("110", t));
+          tempo(d.beat * 2);
+        }
+        trialFrame(t);
+        const slow = s >= trigger && s < trigger + 16;
+        assert.equal(m.beat, slow ? 2 * d.beat : d.beat);
+        const note = d.notes.find((n) => !n.state && Math.abs(n.time / d.beat - s / 2) < 0.001);
+        const { tones, time } = tick(s);
+        const voice = tones.filter((n) => n.voice === "voice" && n.gain === 0.19);
+        assert.equal(voice.length, note ? 1 : 0, "Momo at step " + s);
+        if (note) {
+          assert.equal(voice[0].hz, [130.81, 164.81, 196][note.lane]);
+          assert.equal(voice[0].time, time);
+          assert.equal(voice[0].len, m.beat * 1.5);
+          d.press(note.lane, note.time);
+        }
+      }
+      assert.equal(d.failed, 0);
+    }
+});

@@ -1088,7 +1088,8 @@ function scoreRite(m, d, s, t, b, tone, side) {
     return true;
   }
   if (d.kind === "shadow") {
-    const n = d.notes.find((n) => Math.abs(n.time - s * b * 0.5) < 0.004);
+    // The spell stretches playback, but the chart stays in the original beat grid.
+    const n = d.notes.find((n) => Math.abs(n.time - s * d.beat * 0.5) < 0.004);
     if (n) tone([130.81, 164.81, 196][n.lane], 0.19, b * 1.5, "voice", 0.028, (n.lane - 1) * 0.65);
   }
   if (d.foes && i % 4 === 0 && d.foes.every(Boolean)) {
