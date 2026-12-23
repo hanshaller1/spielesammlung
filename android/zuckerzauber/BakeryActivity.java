@@ -1,6 +1,7 @@
 package de.spielesammlung.zuckerzauber;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.*;
@@ -14,6 +15,7 @@ public final class BakeryActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         game = new WebView(this);
+        game.setBackgroundColor(0xff78d5ce);
         game.setKeepScreenOn(true);
         WebSettings settings = game.getSettings();
         settings.setAllowFileAccess(false);
@@ -22,6 +24,12 @@ public final class BakeryActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setDomStorageEnabled(true);
+        // The page supplies the actual opening frame behind the video.
+        game.setWebChromeClient(new WebChromeClient() {
+            @Override public Bitmap getDefaultVideoPoster() {
+                return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            }
+        });
         game.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true;
