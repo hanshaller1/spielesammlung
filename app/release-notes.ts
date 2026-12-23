@@ -9,6 +9,24 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.49",
+    title: "Totenglocke – Im Takt",
+    date: "23. Dezember 2026",
+    changes: [
+      "Früh getroffene Zeichen fliegen bis zum Siegel. Bei den Verdammten übernimmt der verbleibende Wächter die angekündigten Angriffe seines Partners.",
+      "Ein Tipp vor dem Trefferfenster verbraucht keine Note mehr. Die Wertung berücksichtigt den Zeitpunkt der Eingabe und die Tonverzögerung des Geräts.",
+      "In „Die zweite Stimme“ hörst du nach dem Vorspiel einen Warteschlag. „Jetzt du“ zeigt deinen Einsatz an. Die Rundenanzeige verrät, wann du die Seiten tauschst oder rückwärts spielst.",
+      "In „Die letzte Kerze“ erstatten richtige Treffer das verbrauchte Wachs. Perfekte Treffer geben zusätzliches Wachs.",
+      "Das Intro blendet vom ersten Filmbild in die laufende Szene über, auch offline und auf Android.",
+    ],
+    commits: [
+      { id: "a42c352", description: "Vollständige Flugbahnen für früh getroffene Zeichen" },
+      { id: "b5a11d6", description: "Eingaben, Musik, Doppelduelle, Nachspielen und Kerzenlauf mit zusätzlichen Tests" },
+      { id: "d662434", description: "Startbilder für beide Filmformate und Übergang in Browser und Offline-Fassung" },
+      { id: "da6edad", description: "Transparenter Videoplatzhalter auf Android und Update auf 1.3.4" },
+    ],
+  },
+  {
     version: "0.4.48",
     title: "Zuckerzauber – Ein Himmel aus Zuckerwatte",
     date: "23. Dezember 2026",
