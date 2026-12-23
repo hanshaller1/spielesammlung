@@ -9,6 +9,21 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.44",
+    title: "Zuckerzauber und die fliegende Backstube",
+    date: "23. Dezember 2026",
+    changes: [
+      "Mit Mila und Kater Momo backst du im Takt. In neun Welten warten 45 Rezepte, 18 Feste und eine musikalische Zugabe auf dich.",
+      "Probiere neun weitere Spielmodi aus, sammle Zuckerperlen und lerne fünf Zauberlieder. Auf Wunsch behältst du in den Geschichten alle Herzen.",
+      "Eine fliegende Torte eröffnet das Spiel mit einem kurzen 3D-Film. Du kannst ihn jederzeit überspringen.",
+    ],
+    commits: [
+      { id: "d5edcdd", description: "Zuckerzauber für Browser und Offline-Nutzung mit Musik, Rezepten und Intro" },
+      { id: "cf91602", description: "Eigenständige Android-Fassung mit lokalem Spielstand" },
+      { id: "a83d3c0", description: "Zuckerzauber auf der Startseite der Spielesammlung" },
+    ],
+  },
+  {
     version: "0.4.43",
     title: "Zwergengold: Der Zwerg zieht die Mütze",
     date: "19. November 2026",
