@@ -9,7 +9,9 @@ const intro = (() => {
   const localApp = location.origin === "https://appassets.androidplatform.net";
   let active = true;
   let suspended = document.hidden;
-  let timer, blobUrl;
+  let timer, blobUrl, frameId;
+  let playing = false;
+  let frameReady = false;
   const controller = new AbortController();
   view = "intro";
   document.body.dataset.view = view;
@@ -21,7 +23,8 @@ const intro = (() => {
     controller.abort();
     document.removeEventListener("visibilitychange", visibility);
     document.removeEventListener("keydown", key, true);
-    film.onerror = film.onended = film.ontimeupdate = null;
+    film.onerror = film.onended = film.onplaying = film.ontimeupdate = null;
+    if (frameId != null) film.cancelVideoFrameCallback?.(frameId);
     film.pause();
     film.removeAttribute("src");
     film.load();
@@ -54,6 +57,16 @@ const intro = (() => {
   function watchdog() {
     clearTimeout(timer);
     if (active && !suspended) timer = setTimeout(finish, 5500);
+  }
+
+  // A playing event can precede the first composited frame. Some WebViews
+  // also delay frame callbacks on transparent layers, so check the clock too.
+  function reveal() {
+    if (!active || suspended || !playing || film.paused || film.readyState < 2) return;
+    if (!frameReady && !(film.currentTime > 0)) return;
+    film.classList.add("playing");
+    film.onplaying = null;
+    film.ontimeupdate = watchdog;
   }
 
   async function play() {
@@ -93,7 +106,10 @@ const intro = (() => {
   }
 
   async function start() {
-    const source = innerHeight > innerWidth ? "hoch.mp4" : "intro.mp4";
+    // Freeze both crops on startup, even when the phone turns while loading.
+    const portrait = innerHeight > innerWidth;
+    byId("tallFrame").media = portrait ? "all" : "not all";
+    const source = portrait ? "hoch.mp4" : "intro.mp4";
     watchdog();
     try {
       if (localApp) {
@@ -105,6 +121,11 @@ const intro = (() => {
         blobUrl = URL.createObjectURL(file);
       }
       film.src = blobUrl || source;
+      frameId = film.requestVideoFrameCallback?.(() => {
+        frameId = null;
+        frameReady = true;
+        reveal();
+      });
       await play();
     } catch {
       finish();
@@ -112,7 +133,15 @@ const intro = (() => {
   }
 
   film.onended = film.onerror = finish;
-  film.ontimeupdate = watchdog;
+  film.onplaying = () => {
+    playing = true;
+    reveal();
+    if (!film.requestVideoFrameCallback && !frameReady) requestAnimationFrame(reveal);
+  };
+  film.ontimeupdate = () => {
+    watchdog();
+    reveal();
+  };
   film.volume = Math.max(0, Math.min(1, (prefs.music || 72) / 100));
   film.muted = !prefs.music;
   updateSound();

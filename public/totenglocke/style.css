@@ -1348,14 +1348,26 @@ body[data-view="etch"] .back {
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: #030101;
+  display: grid;
+  grid-template: 100% / 100%;
+  background: #000;
 }
+#prologue picture,
+#prologue img,
 #trailer {
+  grid-area: 1 / 1;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+}
+#trailer {
+  opacity: 0;
+  transition: opacity 100ms linear;
+}
+#trailer.playing {
+  opacity: 1;
 }
 #prologue nav {
   position: absolute;

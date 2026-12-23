@@ -9,6 +9,7 @@ const css = read("style.css").replace(
 const code = [];
 const html = read("index.html")
   .replace("zeichen.svg", data("zeichen.svg", "image/svg+xml"))
+  .replace(/(src|srcset)="(\w+\.webp)"/g, (_, attr, name) => attr + '="' + data(name, "image/webp") + '"')
   .replace(/<link rel="stylesheet"[^>]+>/, () => "<style>" + css + "</style>")
   .replace(/<script defer src="(\w+\.js)"><\/script>/g, (_, name) => {
     code.push(
