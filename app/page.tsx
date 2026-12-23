@@ -12,6 +12,13 @@ const games: Array<{
   meta: string;
 }> = [
   {
+    href: sitePath("/zuckerzauber/index.html"),
+    image: `${publicBasePath}/zuckerzauber/icon.webp`,
+    title: "Zuckerzauber",
+    description: "Backe mit Mila und Kater Momo im Takt durch neun bunte Welten.",
+    meta: "45 Rezepte · 9 Spielmodi · 18 Feste",
+  },
+  {
     href: sitePath("/fang-den-stern"),
     image: `${publicBasePath}/startseite/fang-den-stern.svg`,
     title: "Fang den Stern!",
