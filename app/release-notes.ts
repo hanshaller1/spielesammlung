@@ -9,6 +9,19 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.48",
+    title: "Zuckerzauber – Ein Himmel aus Zuckerwatte",
+    date: "23. Dezember 2026",
+    changes: [
+      "Beim Start siehst du schon während des Ladens die rosa Wolken aus dem ersten Filmbild. Sobald das Intro läuft, geht das Bild sanft in die Bewegung über.",
+      "Auch in der Offline-Fassung und auf Android bleibt beim Laden die Video-Vorschau des Geräts verborgen.",
+    ],
+    commits: [
+      { id: "9bf6530", description: "Erstes Filmbild und Übergang für Browser und Offline-Spiel mit Starttests" },
+      { id: "b9b5d6d", description: "Transparente Video-Vorschau für Android und Update auf 1.0.2" },
+    ],
+  },
+  {
     version: "0.4.47",
     title: "Zuckerzauber – Momo gibt den Takt an",
     date: "23. Dezember 2026",
