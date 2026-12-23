@@ -1032,6 +1032,19 @@ function scoreRite(m, d, s, t, b, tone) {
       tone(root * 1.5, 0.165, 5.7, "voice", 0.58, 0.22);
       if (bar % 4 === 0) m.toll(m.bus, t, root * 2, 0.16);
     }
+    if (j !== 4 && i % 2 === 0) {
+      const motif = [
+        [4, 0, 5, 0, 6, 0, 8, 0],
+        [6, 5, 4, 0, 3, 4, 5, 0],
+        [4, 0, 8, 6, 0, 5, 4, 0],
+        [8, 6, 0, 5, 6, 0, 4, 5],
+        [],
+        [4, 5, 6, 8, 0, 6, 5, 4],
+      ][j];
+      const degree = motif[(i / 2 + 2 * Math.floor(bar / 2)) % 8];
+      if (degree)
+        tone(root * degree, 0.09, b * 1.65, j === 3 ? "voice" : "sine", 0.014, bar % 2 ? 0.28 : -0.28);
+    }
     if (j === 4) {
       if (i === 8) tone(root * 4, 0.08, 4.5, "voice", 1.3, 0.34);
       return true;

@@ -38,6 +38,50 @@ for (let k = 0; k <= 45; k++) {
   ostinati.push(stage === 3 ? arp.replace(/[12]/g, (n) => 3 - Number(n)) : arp);
   drums.push(drum);
 }
+// A second melody for each landscape and a different turnaround for each recipe.
+const responses = [
+  "3..21.2.1.23.2..",
+  "3.21..2...1.2.3.",
+  "21..2..1.32.1...",
+  "3.3.2.1..12..32.",
+  "1...32..1.2..1..",
+  "3..12..3.2.1.2..",
+  "1.2..3..1.32.1..",
+  "32..1..2..3.12..",
+  "1...2.32..1.3...",
+  "3.21.2..12.3..1.",
+];
+const cadences = [
+  "2.1.3...21..1...",
+  "3..2.1..2..31...",
+  "12.32...1.2.1...",
+  "3...1..2.3..2.1.",
+  "1.23.21.3..21...",
+];
+const phrases = tunes.map((a, k) => {
+  const stage = k ? (k - 1) % 5 : 0;
+  const b = responses[Math.ceil(k / 5)],
+    c = cadences[stage];
+  const invert = (line) => line.replace(/[123]/g, (n) => 4 - Number(n));
+  const bridge = stage % 2 ? invert(b) : invert(a);
+  return [
+    a,
+    b,
+    a.slice(0, 8) + c.slice(8),
+    c,
+    bridge,
+    b.slice(0, 8) + a.slice(8),
+    invert(c),
+    b.slice(0, 8) + "3.2.1...",
+  ];
+});
+const voices = [
+  ["sine", 0.009, 2.1, 4.001],
+  ["triangle", 0.006, 1.18, 3.01],
+  ["voice", 0.036, 2.5, 2.997],
+  ["sine", 0.004, 0.92, 4.03],
+  ["bow", 0.024, 2, 2.005],
+];
 class Orchestra {
   constructor() {
     const c = (this.c = new AudioContext({ latencyHint: "interactive" }));
@@ -166,6 +210,7 @@ class Orchestra {
     this.shade.frequency.cancelScheduledValues(this.c.currentTime);
     this.shade.frequency.setValueAtTime(20000, this.c.currentTime);
     this.bus.connect(this.shade);
+    this.chart = index && typeof duel !== "undefined" ? duel : null;
     this.index = index;
     this.beat = beat;
     this.start = this.c.currentTime + 0.09;
@@ -181,12 +226,10 @@ class Orchestra {
     while (this.start + this.step * b * 0.5 < now + 0.17) {
       const s = this.step++,
         i = s % 16,
+        side = Math.max(0, Math.floor((s - 8) / 16)) % 2,
         k =
           this.rite && this.rite.foes
-            ? 1 +
-              this.rite.plan.pair[
-                this.rite.foes[Math.floor(s / 16) % 2] ? Math.floor(s / 16) % 2 : this.rite.target
-              ]
+            ? 1 + this.rite.plan.pair[this.rite.foes[side] ? side : this.rite.target]
             : this.index,
         t = this.start + s * b * 0.5,
         bar = Math.floor(s / 16) % 8;
@@ -197,11 +240,30 @@ class Orchestra {
       const tone = (...args) => this.tone(bus, t, ...args);
       if (this.rite && scoreRite(this, this.rite, s, t, b, tone)) continue;
 
+      // Mark the actual playing time, including displaced beats and half-speed playback.
+      if (this.chart) {
+        const chart = this.chart;
+        const n = chart.notes.find(
+          (n) => !n.phantom && !n.state && Math.abs(n.time / chart.beat - s / 2) < 0.24,
+        );
+        if (n)
+          this.tone(
+            bus,
+            this.start + (n.time * b) / chart.beat,
+            1180,
+            0.125,
+            0.09,
+            "triangle",
+            0.003,
+            (n.lane - 1) * 0.35,
+            520,
+          );
+      }
       const act = Math.ceil(k / 5),
         theme = act % 3;
       // Each accented quarter is on the input clock. Only the backing instruments swing.
       const swing = i % 2 && [2, 5, 7].includes(act) ? b * 0.095 : 0;
-      const note = tunes[k][i],
+      const note = phrases[k][bar][i],
         pluck = ostinati[k][i],
         drum = drums[k][i];
       if (i % 4 === 0) {
@@ -213,7 +275,7 @@ class Orchestra {
         for (let j = 1; j <= 3; j++)
           this.tone(bus, t + 0.009 * j, f(ch[j]), 0.043, b * 0.95, "triangle", 0.008, -0.36);
       }
-      if (pluck !== ".") {
+      if (pluck !== "." && (bar !== 3 || i % 4 === 0)) {
         const hz = f(ch[pluck]) * (theme === 1 ? 2 : 1);
         this.tone(bus, t + swing, hz, 0.087, b * 1.4, "triangle", 0.007, -0.44);
         this.tone(bus, t + swing, hz * 2.002, 0.035, b * 0.74, "sine", 0.005, 0.38);
@@ -221,9 +283,10 @@ class Orchestra {
       if (note !== ".") {
         const hz = f(ch[note]) * 2,
           pan = bar % 2 ? 0.24 : -0.24;
-        tone(hz, 0.14, b * 2.05, theme === 0 ? "triangle" : "sine", 0.012, pan);
+        const [instrument, attack, length, partial] = voices[(k + act + (bar >= 4 ? 2 : 0)) % voices.length];
+        tone(hz, 0.145, b * length, instrument, attack, pan);
         tone(hz * 2.001, 0.038, b * 1.4, "sine", 0.007, -pan);
-        tone(hz * (theme === 1 ? 3.99 : 3.006), 0.022, b * 0.52, "sine", 0.003, pan);
+        tone(hz * partial, 0.022, b * 0.52, "sine", 0.003, pan);
         if (this.heat > 0.55 || act === 9) tone(hz / 2, 0.055, b * 1.3, "bow", 0.038, -pan);
       }
       if ((this.heat > 0.28 || act === 8 || act === 4) && i % 8 === 0) {
