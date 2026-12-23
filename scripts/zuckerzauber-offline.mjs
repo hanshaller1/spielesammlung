@@ -9,6 +9,7 @@ const css = read("style.css").replace(
 const code = [];
 const html = read("index.html")
   .replace("icon.webp", data("icon.webp", "image/webp"))
+  .replace("morgen.webp", data("morgen.webp", "image/webp"))
   .replace("intro.mp4", data("intro.mp4", "video/mp4"))
   .replace(/<link rel="stylesheet"[^>]+>/, () => "<style>" + css + "</style>")
   .replace(/<script defer src="(\w+\.js)"><\/script>/g, (_, name) => {

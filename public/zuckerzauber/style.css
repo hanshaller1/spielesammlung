@@ -52,11 +52,23 @@ main,
     linear-gradient(#4386c9, #7adee0 45%, #ffdec6 70%, #ee8ca9);
   overflow: hidden;
 }
+#intro img,
 #intro video {
+  grid-area: 1 / 1;
   width: min(133.33vh, 100vw);
   height: min(100vh, 119vw);
   object-fit: cover;
+  pointer-events: none;
+}
+#intro img {
   box-shadow: 0 0 6em #68538d52;
+}
+#intro video {
+  opacity: 0;
+  transition: opacity 100ms linear;
+}
+#intro video.playing {
+  opacity: 1;
 }
 #intro > div,
 .tools {
@@ -999,6 +1011,7 @@ input[type="checkbox"] {
   h2 {
     font-size: 1.75rem;
   }
+  #intro img,
   #intro video {
     width: 100%;
     height: 100%;
