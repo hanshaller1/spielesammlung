@@ -1020,7 +1020,7 @@ function sing(l, t, bar) {
   music.tone(music.fx, t, hz, 0.22, 1.3, "voice", 0.04, (l - 1) * 0.52);
   music.tone(music.fx, t, hz * 2, 0.105, 1.1, "sine", 0.004, (1 - l) * 0.46);
 }
-function scoreRite(m, d, s, t, b, tone) {
+function scoreRite(m, d, s, t, b, tone, side) {
   const i = s % 16,
     bar = Math.floor(s / 16);
   if (d.kind === "mass") {
@@ -1091,8 +1091,11 @@ function scoreRite(m, d, s, t, b, tone) {
     const n = d.notes.find((n) => Math.abs(n.time - s * b * 0.5) < 0.004);
     if (n) tone([130.81, 164.81, 196][n.lane], 0.19, b * 1.5, "voice", 0.028, (n.lane - 1) * 0.65);
   }
-  if (d.foes && i % 4 === 0 && d.foes.every(Boolean))
-    tone(roots[1 + d.plan.pair[(bar + 1) % 2]] * 3, 0.11, 1.5, "bow", 0.1, bar % 2 ? 0.63 : -0.63);
+  if (d.foes && i % 4 === 0 && d.foes.every(Boolean)) {
+    // Follow the same phrase boundaries as the lead, including the four-beat count-in.
+    const partner = 1 - side;
+    tone(roots[1 + d.plan.pair[partner]] * 3, 0.11, 1.5, "bow", 0.1, partner ? 0.63 : -0.63);
+  }
   if (m.fury >= 20 && [0, 3, 6, 8, 11, 14].includes(i)) tone(160, 0.22, 0.21, "sine", 0.004, 0, 41);
   if (m.fury >= 30 && i % 8 === 0) tone(roots[m.index] * (i ? 3 : 2), 0.21, b * 5, "voice", 0.31);
   if (m.fury >= 50 && i % 2 === 1) tone(4900, 0.085, 0.12, "noise", 0.005, 0.3, 1100);

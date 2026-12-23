@@ -238,7 +238,7 @@ class Orchestra {
         f = (n) => root * 2 ** (n / 12),
         bus = this.bus;
       const tone = (...args) => this.tone(bus, t, ...args);
-      if (this.rite && scoreRite(this, this.rite, s, t, b, tone)) continue;
+      if (this.rite && scoreRite(this, this.rite, s, t, b, tone, side)) continue;
 
       // Mark the actual playing time, including displaced beats and half-speed playback.
       if (this.chart) {
