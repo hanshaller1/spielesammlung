@@ -9,6 +9,23 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.51",
+    title: "Totenglocke – Der Sternenfall",
+    date: "24. Dezember 2026",
+    changes: [
+      "Rechtzeitige Berührungen zählen auch dann, wenn das Gerät sie etwas später meldet. Bricht eine Berührung beim Halten ab, pausiert das Spiel. Bei Frost zeigt die Pause, welches Siegel du zum Fortsetzen brauchst.",
+      "Im Täglichen Urteil siehst du nach dem Lauf, wann und wie du Leben verloren hast. Sonnen zeigen keine Heilung mehr an, wenn sie gesperrt ist.",
+      "Das Menü und alle neun Kapitel haben neue, düstere Musik. Die Trommeln geben den Takt vor. Unter „Bild & Klang“ kannst du die Begleitung getrennt von den Spielsignalen regeln.",
+      "Das Intro hat im Hoch- und Querformat eine neue Tonspur. Musik und Effekte sind auch offline und in der Android-Version 1.3.7 enthalten.",
+    ],
+    commits: [
+      { id: "aae64f0", description: "Touch-Wertung, Frost und Übersicht der verlorenen Leben im Täglichen Urteil" },
+      { id: "8628e05", description: "Zehn Musikstücke, 17 kurze Klänge und ein eigener Regler für die Begleitung" },
+      { id: "fc8a18e", description: "Neue Tonspur für beide Introfilme" },
+      { id: "aab6838", description: "Android-Version 1.3.7 und aktualisierte Spielhinweise" },
+    ],
+  },
+  {
     version: "0.4.50",
     title: "Zuckerzauber – Zwei Stimmen im Takt",
     date: "23. Dezember 2026",
