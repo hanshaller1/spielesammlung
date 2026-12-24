@@ -391,7 +391,7 @@ class RiteDuel extends Duel {
       if (this.silence && n.time < this.silence) n.state = 2;
     }
   }
-  update(t) {
+  update(t, pendingInput = 0) {
     if (this.done) return;
     if (this.kind === "wax") {
       // The first two count-in beats are free. Clean play must be sustainable
@@ -425,7 +425,7 @@ class RiteDuel extends Duel {
           }
         }
     }
-    super.update(t);
+    super.update(t, pendingInput);
   }
   deal(dmg, lane) {
     if (this.foes) {

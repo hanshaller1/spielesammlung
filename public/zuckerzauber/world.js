@@ -163,7 +163,7 @@ function sigil(l, t, n) {
     ctx.rotate(TAU / 12);
   }
   ctx.restore();
-  if (active && n.ice && n.state === 1 && n.end - t <= duel.window + 0.04) ring(1.25, "#fff", 0.09);
+  if (active && n.ice && n.state === 1 && n.end - t <= duel.frostWindow) ring(1.25, "#fff", 0.09);
   if (pulse[l]) ring(1.9 - pulse[l], "#ffecb6", 0.055 * pulse[l]);
   if (active && n.phantom) {
     for (const s of [-1, 1]) line(-0.35, s * 0.35, 0.35, -s * 0.35, 0.14, stroke);
@@ -177,7 +177,7 @@ function sigil(l, t, n) {
   label(key, x, Y + R * 1.52, Math.min(H * 0.041, Math.max(14, U * 0.035)), "#f9dca4");
 }
 function cue(n, t) {
-  if (n.ice) return !n.state ? "FROST" : n.end - t <= duel.window + 0.04 ? "LOSLASSEN" : "HALTEN";
+  if (n.ice) return !n.state ? "FROST" : n.end - t <= duel.frostWindow ? "LOSLASSEN" : "HALTEN";
   if (n.run) return "BLATT  " + n.run + " / 3";
   if (n.mask) return n.time - t > duel.lead * 0.56 ? "BONBON" : "HIER!";
   if (n.sun) return "SONNE";
@@ -494,7 +494,7 @@ function drawLandings(t) {
   }
 }
 function arena(t, now) {
-  const notes = duel.done ? [] : duel.notes.filter((n) => n.state !== 2 && n.time - t <= duel.lead),
+  const notes = duel.done ? [] : duel.notes.filter((n) => duel.visibleAt(n, t)),
     first = notes[0];
   for (const l of lanes) {
     const x = laneX(l),
@@ -624,7 +624,7 @@ function draw(now) {
   let home = view === "home",
     hue = home && prefs.chapter < 3 ? "#ff6a20" : keepers[level].hue;
   if (fight) {
-    if (!casting) duel.update(t);
+    if (!casting) duel.update(t, (inputQueueMs / 1000) * (duel.beat / music.beat));
     if (run) trialFrame(t);
     music.heat = 1 - duel.enemy / duel.boss.life;
     if (!still) {

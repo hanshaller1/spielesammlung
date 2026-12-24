@@ -322,10 +322,11 @@ function outputDelay(m, now) {
   }
   return m.lag || 0;
 }
+const inputQueueMs = 150;
 function time(stamp) {
   if (casting) return casting.t;
   const now = performance.now();
-  const queued = stamp > 0 ? Math.max(0, Math.min(150, now - stamp)) / 1000 : 0;
+  const queued = stamp > 0 ? Math.max(0, Math.min(inputQueueMs, now - stamp)) / 1000 : 0;
   return ((music.c.currentTime - outputDelay(music, now) - queued - music.start) * duel.beat) / music.beat;
 }
 const btn = (a, t, c = "") =>

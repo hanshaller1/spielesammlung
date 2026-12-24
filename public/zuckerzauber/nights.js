@@ -1127,9 +1127,8 @@ function trialFrame(t) {
     for (const el of byId("health").children) el.style.transform = "scaleX(" + (1 - d.enemy / 600) + ")";
   }
   if (d.foes) {
-    const n = d.notes.find((n) => !n.state);
-    if (n)
-      for (let j = 0; j < 2; j++) byId("targets").children[j].classList.toggle("attacks", j === n.source);
+    const n = d.notes.find((n) => !n.state && t <= n.time + d.window);
+    for (let j = 0; j < 2; j++) byId("targets").children[j].classList.toggle("attacks", j === n?.source);
   }
 }
 function drawAnswer(t) {

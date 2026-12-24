@@ -913,18 +913,29 @@ class Duel {
     this.win = win;
     this.emit(win ? "win" : "loss");
   }
-  update(t) {
+  get frostWindow() {
+    return this.window + 0.04;
+  }
+  visibleAt(n, t) {
+    if (n.state === 2 || n.time - t > this.lead) return false;
+    if (n.state === 1) return !n.ice || t <= n.end + this.frostWindow;
+    return t <= n.time + this.window;
+  }
+  update(t, pendingInput = 0) {
     if (this.done) return;
+    // A frame can run before an already queued input. Only defer expiry on
+    // frames. Press and release still settle the original event time immediately.
+    const deadline = t - pendingInput;
     if (t > this.bars * 8 * this.beat) this.next();
     for (let n of this.notes) {
       if (n.state === 0 && n.phantom && t >= n.time + 0.12) {
         n.state = 2;
         this.score += 75;
         this.emit("dodge", n);
-      } else if (n.state === 0 && n.sun && t > n.time + this.window) n.state = 2;
-      else if (n.state === 0 && t > n.time + this.window) this.miss(n, "late");
+      } else if (n.state === 0 && n.sun && deadline > n.time + this.window) n.state = 2;
+      else if (n.state === 0 && deadline > n.time + this.window) this.miss(n, "late");
       else if (n.state === 1 && n.ice) {
-        if (t > n.end + this.window + 0.04) {
+        if (deadline > n.end + this.frostWindow) {
           this.held.delete(n.lane);
           this.miss(n, "frozen");
         }
@@ -1003,7 +1014,7 @@ class Duel {
     const n = this.held.get(lane);
     if (!n) return;
     this.held.delete(lane);
-    if (n.ice && Math.abs(t - n.end) <= this.window + 0.04)
+    if (n.ice && Math.abs(t - n.end) <= this.frostWindow)
       this.hit(n, n.perfect && Math.abs(t - n.end) < 0.138);
     else if (!n.ice && t >= n.end - 0.095) this.hit(n, n.perfect);
     else this.miss(n, "short");
