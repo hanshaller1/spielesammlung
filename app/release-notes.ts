@@ -9,6 +9,22 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.52",
+    title: "Zuckerzauber – Faire Treffer und verlässliche Herzen",
+    date: "24. Dezember 2026",
+    changes: [
+      "Rechtzeitige Berührungen zählen auch dann, wenn dein Gerät sie etwas später verarbeitet. Das gilt auch beim Loslassen eines Eiskristalls.",
+      "Ein zweiter Finger auf demselben Feld unterbricht das Halten nicht mehr. Bricht das Gerät die Berührung ab, pausiert das Spiel und erklärt dir, wie du weitermachst.",
+      "Im Tagesrezept und bei gesperrter Heilung zeigen die Herzen jetzt auch nach drei Sonnen oder einem Bonus den richtigen Stand.",
+    ],
+    commits: [
+      { id: "a4aaef8", description: "Verzögerte Eingaben vor der endgültigen Fehlwertung berücksichtigen" },
+      { id: "8e204ba", description: "Berührungen beim Halten trennen und unterbrochene Eiskristalle fortsetzen" },
+      { id: "a8a585f", description: "Herzgewinn und Meldung gemeinsam prüfen" },
+      { id: "6ebe386", description: "Android-Version 1.0.4" },
+    ],
+  },
+  {
     version: "0.4.51",
     title: "Totenglocke – Der Sternenfall",
     date: "24. Dezember 2026",
