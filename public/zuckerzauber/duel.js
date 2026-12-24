@@ -863,6 +863,11 @@ class Duel {
     }
     this.bars++;
   }
+  mend(amount) {
+    const before = this.hp;
+    this.hp = Math.min(this.max, before + amount);
+    return this.hp > before;
+  }
   hit(n, perfect) {
     n.state = 2;
     this.hits++;
@@ -875,12 +880,11 @@ class Duel {
     const bell = !this.lesson && this.charge >= this.cap;
     if (bell) {
       this.charge = 0;
-      if (this.items.includes(4)) this.hp = Math.min(this.max, this.hp + 1);
+      if (this.items.includes(4)) this.mend(1);
     }
     if (n.sun && ++this.suns === 3) {
-      this.hp = Math.min(this.max, this.hp + 1);
       this.suns = 0;
-      this.emit("heal", n);
+      if (this.mend(1)) this.emit("heal", n);
     }
     let damage =
       (this.items.includes(6) && this.combo % 10 === 0 ? 6 : 0) +

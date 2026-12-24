@@ -475,16 +475,14 @@ class RiteDuel extends Duel {
     return damage;
   }
   mend(amount) {
-    if (!this.cursed(3) && this.kind !== "day") this.hp = Math.min(this.max, this.hp + amount);
+    return this.kind !== "day" && !this.cursed(3) && super.mend(amount);
   }
   hit(n, perfect) {
-    const score = this.score,
-      hp = this.hp;
+    const score = this.score;
     this.timing += Math.abs(n.delta || 0);
 
     super.hit(n, perfect);
     this.last = n.time;
-    if (this.cursed(3) || this.kind === "day") this.hp = hp;
     if (this.cursed(2)) this.score += 2 * (this.score - score);
   }
   miss(n, kind) {
