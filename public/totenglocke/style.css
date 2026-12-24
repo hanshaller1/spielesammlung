@@ -378,6 +378,31 @@ input {
   width: 53%;
   height: 1.9em;
 }
+body[data-view="settings"] label {
+  gap: 0.6em;
+}
+body[data-view="settings"] label:has(output) {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr) 3.45em;
+}
+body[data-view="settings"] input[type="range"] {
+  width: 100%;
+  margin: 0;
+}
+body[data-view="settings"] output {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-height: 360px) {
+  body[data-view="settings"] .eyebrow {
+    display: none;
+  }
+  body[data-view="settings"] main > section {
+    max-height: 95vh;
+    overflow-y: auto;
+  }
+}
 input[type="checkbox"] {
   width: 1.55em;
 }

@@ -521,7 +521,6 @@ function draw(now) {
   if (fight) {
     if (!casting) duel.update(t, (inputQueueMs / 1000) * duel.beat / music.beat);
     if (run) trialFrame(t);
-    music.heat = 1 - duel.enemy / duel.boss.life;
     if (!still) {
       let mag = kick * U * 0.006;
       art.style.transform =

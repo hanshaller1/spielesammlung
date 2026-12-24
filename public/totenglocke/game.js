@@ -19,6 +19,7 @@ const frame = `<svg viewBox="0 0 360 64" preserveAspectRatio="none" fill="none" 
 <path d="M50 1L12 32 50 63M310 1L348 32 310 63" fill="none"/><path d="M6 32L24 28 31 32 24 36ZM354 32L336 28 329 32 336 36Z" fill="#eab16d" stroke-width=".8"/></svg>`;
 const def = {
   music: 72,
+  backing: 60,
   fx: 84,
   mode: 1,
   reduced: matchMedia("(prefers-reduced-motion:reduce)").matches,
@@ -383,9 +384,9 @@ const eyebrow = (t) => '<div class="eyebrow">' + t + "</div>";
 function audio() {
   if (!music) {
     music = new Cathedral();
-    music.play(0, 0.82);
+    music.play(0, 0.5);
   }
-  music.volume(prefs.music / 100, prefs.fx / 100);
+  music.volume(prefs.music / 100, prefs.fx / 100, prefs.backing / 100);
   if (music.c.state !== "running") music.c.resume();
 }
 function show(next, html = "", image = volumes[prefs.chapter].backdrop || "glocke") {
@@ -456,7 +457,7 @@ const assets = {
 function home() {
   resetTrial();
   lesson = null;
-  if (music && music.index !== 0) music.play(0, 0.82);
+  if (music && music.index !== 0) music.play(0, 0.5);
   const p = progress();
   level = chapterStart() + Math.min(p.step, 4);
   practice = false;
@@ -590,6 +591,7 @@ function settings() {
       "<h2>Bild &amp; Klang</h2>" +
       [
         ["music", "Musik"],
+        ["backing", "Begleitung"],
         ["fx", "Effekte"],
         ["offset", "Bildversatz"],
       ]
@@ -614,7 +616,7 @@ function settings() {
       '<label>Weniger Bewegung<input id="reduced" type="checkbox" ' +
       (prefs.reduced ? "checked" : "") +
       "></label>" +
-      "<p>Bei 0 ms wird die Tonverzögerung automatisch berücksichtigt. Ein eigener Wert ersetzt die Automatik.</p>" +
+      "<p>Bei 0 % Begleitung bleiben Takt und Spielsignale hörbar. 0 ms Bildversatz nutzt die automatische Tonkorrektur.</p>" +
       back(),
   );
 }
@@ -770,12 +772,13 @@ function event(type, n) {
     hold: n.ice ? "Frost" : "Halten",
     bell: "Glockenschlag",
   }[type];
-  // The sung answer is already the feedback. A weapon would add a different pitch.
-  if (bad || duel.kind !== "answer") music.effect(bad ? "hurt" : type, n.lane);
+  // Keep the mallet reply clear of additional impact samples.
+  if (bad || (duel.kind !== "answer" && duel.kind !== "mass"))
+    music.effect(bad ? "hurt" : type, n.lane);
   if (!bad && (n.run || n.sun || n.ice || n.mask || n.ink))
     music.effect(n.run ? "leaf" : n.sun ? "sun" : n.ice ? "ice" : n.mask ? "mask" : "ink", n.lane);
   if (n.echo && !bad) music.effect(n.echo === 1 ? "tick" : "tock", n.lane);
-  if (n.gold && !bad) music.effect("riposte", n.lane);
+  if (n.gold && !bad && duel.kind !== "mass") music.effect("riposte", n.lane);
   impact(
     n.lane,
     bad ? "#ff210e" : type === "hold" ? "#6efbff" : "#ffce77",
@@ -785,7 +788,7 @@ function event(type, n) {
   if (run && ["bell", "perfect", "hit"].includes(type)) {
     if (duel.weapon && slashes.length) slashes[slashes.length - 1].arm = duel.weapon;
     if ([10, 20, 30, 50].includes(duel.combo) && !["answer", "mass"].includes(duel.kind))
-      toast = { 10: "Blutrausch", 20: "Kriegstrommeln", 30: "Totenchor", 50: "Blutsturm" }[duel.combo];
+      toast = { 10: "Blutrausch", 20: "Klopfendes Herz", 30: "Fieber", 50: "Blutsturm" }[duel.combo];
   }
   refresh();
 }
@@ -794,7 +797,7 @@ function rank() {
   return !d.failed && d.perfect >= d.hits * 0.8 ? "S" : d.failed <= 1 ? "A" : d.failed <= 3 ? "B" : "C";
 }
 function result() {
-  music.play(0, 0.82);
+  music.play(0, 0.5);
   const d = duel;
   if (lesson)
     return show(
@@ -1042,7 +1045,7 @@ function press(l, id, stamp) {
   if (held && !held.rebind) return;
   down.set(id, l);
   const at = time(stamp);
-  if (duel.kind !== "answer") music.effect("cut", l);
+  if (duel.kind !== "answer" && duel.kind !== "mass") music.effect("cut", l);
   duel.press(l, at);
 }
 function release(id, stamp) {

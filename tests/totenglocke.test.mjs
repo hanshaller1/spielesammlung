@@ -5,13 +5,13 @@ import { runInNewContext } from "node:vm";
 const { Duel, keepers } = runInNewContext(
   readFileSync(new URL("../public/totenglocke/duel.js", import.meta.url), "utf8") + "\n;({Duel,keepers})",
 );
-test("Every guardian has unique art and a complete score", () => {
-  const { harmony, ostinati, tunes, drums, roots } = runInNewContext(
+test("Every guardian has unique art and a playable chapter recording", () => {
+  const { Cathedral, bellTracks } = runInNewContext(
     readFileSync(new URL("../public/totenglocke/score.js", import.meta.url), "utf8") +
-      "\n;({harmony,ostinati,tunes,drums,roots})",
+      "\n;({Cathedral,bellTracks})",
   );
   assert.equal(new Set(keepers.map((b) => b.art)).size, 45);
-  assert.equal(roots.length, keepers.length + 1);
+  const recordings = new Set();
   for (let [i, boss] of keepers.entries()) {
     assert.equal(
       readFileSync(new URL("../public/totenglocke/" + boss.art + ".webp", import.meta.url)).toString(
@@ -21,11 +21,13 @@ test("Every guardian has unique art and a complete score", () => {
       ),
       "WEBP",
     );
-    assert.equal(harmony[i + 1].length, 8);
-    assert.match(ostinati[i + 1], /^[.0123]{16}$/);
-    assert.match(tunes[i + 1], /^[.0123]{16}$/);
-    assert.match(drums[i + 1], /^[XxTo.]{16}$/);
+    const index = Cathedral.prototype.track.call({ chart: { level: i } }, 0);
+    assert.equal(index, 1 + Math.floor(i / 5));
+    const audio = readFileSync(new URL("../public/totenglocke/" + bellTracks[index], import.meta.url));
+    assert.equal(audio.toString("ascii", 0, 3), "ID3");
+    recordings.add(audio.toString("base64"));
   }
+  assert.equal(recordings.size, 9);
 });
 test("Attack phrases fit the music and never require holding two seals", () => {
   for (let [level, boss] of keepers.entries()) {

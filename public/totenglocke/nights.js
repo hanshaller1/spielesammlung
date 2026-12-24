@@ -121,7 +121,7 @@ function awards() {
 }
 function trialsMenu() {
   resetTrial();
-  if (music.index !== 0) music.play(0, 0.82);
+  if (music.index !== 0) music.play(0, 0.5);
   const tiles = trials
     .map(
       ([key, title, art], i) =>
@@ -272,7 +272,7 @@ function hymnBook() {
             "</span></button>",
         )
         .join("") +
-      "</div><p>Tippe zum Vorhören. Im Blutrausch glühen ab 10 Treffern die Ränder. Ab 20 kommen Trommeln hinzu, ab 30 der Chor und ab 50 drei Extraschaden.</p>" +
+      "</div><p>Tippe zum Vorhören. Im Blutrausch glühen ab 10 Treffern die Ränder. Bei 20 Treffern wird die Trommel kräftiger, bei 30 die Begleitung. Ab 50 verursachst du drei Extraschaden.</p>" +
       back("trials", "Spielmodi"),
     "bann",
   );
@@ -374,9 +374,7 @@ function resetTrial() {
   lesson = null;
   ritualBack = "";
   if (music) {
-    music.rite = null;
     music.locked = false;
-    music.fury = 0;
   }
   clearTrialHud();
 }
@@ -624,8 +622,6 @@ function nextBout() {
   duel = new RiteDuel(config, event);
   duel.best = duel.combo = r.combo;
   show("fight", "", duel.boss.art);
-  music.rite = duel;
-  music.fury = duel.combo;
   music.play(level + 1, duel.beat, duel);
   music.effect("start");
   trialHud();
@@ -635,8 +631,6 @@ function resolveBout() {
   const r = run,
     d = duel,
     k = r.kind;
-  music.rite = null;
-  music.fury = 0;
   r.hp = d.hp;
   r.spent = d.plan.spent;
   r.wax = d.wax;
@@ -658,11 +652,11 @@ function resolveBout() {
   clearTrialHud();
   if (!d.win) return endTrial(false);
   if (k === "path") {
-    music.play(0, 0.82);
+    music.play(0, 0.5);
     return advance();
   }
   if (k === "night" && r.wins % 5 === 0) {
-    music.play(0, 0.82);
+    music.play(0, 0.5);
     return darkOffer(false);
   }
   if (k === "night" || k === "wax" || (k === "day" && r.wins < 5)) return nextBout();
@@ -684,7 +678,7 @@ function endTrial(win) {
     .slice(0, 8);
   storeRites();
   resetTrial();
-  music.play(0, 0.82);
+  music.play(0, 0.5);
   const name = win
     ? {
         path: "Das Tor steht offen",
@@ -933,7 +927,7 @@ function toggleCast() {
   if (!duel.ready || duel.done) return;
   casting = { at: music.c.currentTime, t: time(), song: "" };
   music.locked = true;
-  music.bus.gain.setTargetAtTime(0.17, casting.at, 0.05);
+  for (const bus of [music.bus, music.backing]) bus.gain.setTargetAtTime(0.17, casting.at, 0.05);
   byId("chant").innerHTML =
     '<b id="sequence"></b>' +
     chants.map(([seq, name]) => "<span>" + chantCode(seq) + "　" + name + "</span>").join("");
@@ -947,7 +941,7 @@ function closeCast() {
   music.start += music.c.currentTime - casting.at;
   music.locked = false;
   casting = null;
-  music.bus.gain.setTargetAtTime(1, music.c.currentTime, 0.05);
+  for (const bus of [music.bus, music.backing]) bus.gain.setTargetAtTime(1, music.c.currentTime, 0.05);
   byId("chant").innerHTML = "";
   riteRefresh();
 }
@@ -1018,114 +1012,16 @@ function specialEvent(type, n) {
     return true;
   }
   if (["hit", "perfect", "bell"].includes(type)) {
-    const l = n.lane;
-    if (d.kind === "mass" || d.kind === "answer")
-      sing(l, music.c.currentTime, d.kind === "mass" ? n.bar : undefined);
-    else {
-      const [, , , color, ratio] = arms[d.weapon];
-      music.tone(
-        music.fx,
-        music.c.currentTime,
-        (340 + l * 90) * ratio,
-        0.135,
-        0.32,
-        d.weapon % 2 ? "bow" : "triangle",
-        0.005,
-        (l - 1) * 0.52,
-        110 * ratio,
-      );
-      if (d.weapon && !prefs.reduced) impact(l, color, 0.45, "");
-    }
-  } else if (d.combo === 0 && music.fury >= 10) heart(music, music.fx, music.c.currentTime);
+    if (d.kind === "mass" || d.kind === "answer") sing(n.lane, music.c.currentTime);
+    else if (d.weapon && !prefs.reduced) impact(n.lane, arms[d.weapon][3], 0.45, "");
+  }
   return false;
 }
-// The score and combat share one transport, including the half-speed spell.
-function heart(m, bus, t) {
-  m.tone(bus, t, 91, 0.38, 0.26, "sine", 0.009, 0, 38);
-  m.tone(bus, t + 0.17, 70, 0.24, 0.21, "sine", 0.012, 0, 28);
-}
-function massRoot(bar) {
-  const cycle = [0, -2, -5, -4, 0, 3, -2, -5];
-  return 73.416 * 2 ** (cycle[bar % 8] / 12);
-}
-const answerHz = [293.66, 349.23, 440];
-function sing(l, t, bar) {
-  const hz = bar == null ? answerHz[l] : massRoot(bar) * [4, 4.757, 6][l];
-  music.tone(music.fx, t, hz, 0.22, 1.3, "voice", 0.04, (l - 1) * 0.52);
-  music.tone(music.fx, t, hz * 2, 0.105, 1.1, "sine", 0.004, (1 - l) * 0.46);
-}
-function scoreRite(m, d, s, t, b, tone) {
-  const i = s % 16,
-    bar = Math.floor(s / 16);
-  if (d.kind === "mass") {
-    if (bar >= 120) return true;
-    const j = movements.findIndex((x) => bar < x[2]),
-      root = massRoot(bar);
-    if (i === 0) {
-      tone(root, 0.27, 5.3, "bow", 0.45, -0.22);
-      tone(root * 1.5, 0.165, 5.7, "voice", 0.58, 0.22);
-      if (bar % 4 === 0) m.toll(m.bus, t, root * 2, 0.16);
-    }
-    if (j === 4) {
-      if (i === 8) tone(root * 4, 0.08, 4.5, "voice", 1.3, 0.34);
-      return true;
-    }
-    if (i % 4 === 0)
-      tone(root * [2, 3, 2.38, 1.5][i / 4], 0.14, b * 3, "triangle", 0.014, i % 8 ? 0.5 : -0.5);
-    if (j >= 1 && i % 2 === 0)
-      tone(root * [2, 3, 4, 3][(i / 2) % 4], 0.097, b * 1.38, "bow", 0.07, i % 4 ? 0.32 : -0.32);
-    if (j === 2 || j === 5) {
-      if ([0, 4, 6, 10, 12, 15].includes(i)) {
-        tone(125, 0.4, 0.32, "sine", 0.003, 0, 37);
-        tone(570, 0.15, 0.23, "noise", 0.003, 0.1, 80);
-      }
-      if (i % 2) tone(3610, 0.062, 0.1, "noise", 0.003, -0.3, 990);
-    }
-    if (j >= 3 && i % 8 === 0)
-      for (let v of [2, 3, 4.757]) tone(root * v, 0.095, 3.8, "voice", 0.6, v - 3 > 0 ? 0.6 : -0.6);
-    return true;
-  }
-  if (d.kind === "answer") {
-    if (i === 0) tone(73.416, 0.13, 8 * b, "bow", 0.47);
-    if (s % 2 === 0) {
-      const frame = d.answerAt(s * d.beat * 0.5);
-      if (frame.phase === "ready") tone(430, 0.21, 0.17, "triangle", 0.003, 0, 180);
-      else
-        tone(
-          frame.phase === "reply" ? 1120 : 800,
-          frame.phase === "reply" ? 0.19 : 0.09,
-          0.095,
-          "triangle",
-          0.003,
-          0,
-          350,
-        );
-      if (frame.phase === "call") {
-        const l = frame.lane,
-          hz = answerHz[l];
-        tone(hz, 0.29, 0.88, "voice", 0.017, (l - 1) * 0.55);
-        tone(hz * 2, 0.12, 0.8, "sine", 0.004, (1 - l) * 0.4);
-      }
-    }
-    return true;
-  }
-  if (d.kind === "shadow") {
-    const n = d.notes.find((n) => Math.abs(n.time - s * d.beat * 0.5) < 0.004);
-    if (n) tone([146.83, 174.61, 220][n.lane], 0.19, b * 1.5, "voice", 0.028, (n.lane - 1) * 0.65);
-  }
-  if (d.foes && i % 4 === 0 && d.foes.every(Boolean)) {
-    const side = d.twinSide(s);
-    tone(roots[1 + d.plan.pair[1 - side]] * 3, 0.11, 1.5, "bow", 0.1, side ? 0.63 : -0.63);
-  }
-  if (m.fury >= 20 && [0, 3, 6, 8, 11, 14].includes(i)) tone(160, 0.22, 0.21, "sine", 0.004, 0, 41);
-  if (m.fury >= 30 && i % 8 === 0) tone(roots[m.index] * (i ? 3 : 2), 0.21, b * 5, "voice", 0.31);
-  if (m.fury >= 50 && i % 2 === 1) tone(4900, 0.085, 0.12, "noise", 0.005, 0.3, 1100);
-  if (d.kind === "wax" && d.wax < 0.35 && i % 4 === 0) heart(m, m.bus, t);
-  return false;
+function sing(lane, time) {
+  music.stroke(sealVoices[lane], music.fx, time, 0.78, (lane - 1) * 0.55);
 }
 function trialFrame(t) {
   const d = duel;
-  music.fury = d.combo;
   if (!casting && d.slowUntil && t >= d.slowUntil) {
     tempo(d.beat);
     d.slowUntil = 0;

@@ -6,6 +6,7 @@ const css = read("style.css").replace(
   /url\((\w+\.woff2)\)/g,
   (_, name) => "url(" + data(name, "font/woff2") + ")",
 );
+const types = { mp3: "audio/mpeg", wav: "audio/wav", webp: "image/webp", mp4: "video/mp4" };
 const code = [];
 const html = read("index.html")
   .replace("zeichen.svg", data("zeichen.svg", "image/svg+xml"))
@@ -14,8 +15,8 @@ const html = read("index.html")
   .replace(/<script defer src="(\w+\.js)"><\/script>/g, (_, name) => {
     code.push(
       read(name).replace(
-        /['"](\w+\.(webp|mp4))['"]/g,
-        (_, file, type) => "'" + data(file, type === "mp4" ? "video/mp4" : "image/webp") + "'",
+        /['"](\w+\.(webp|mp4|mp3|wav))['"]/g,
+        (_, file, type) => "'" + data(file, types[type]) + "'",
       ),
     );
     return "";
