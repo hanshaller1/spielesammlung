@@ -953,7 +953,7 @@ class Duel {
     if (this.held.has(lane)) {
       if (this.held.get(lane).rebind) {
         this.held.get(lane).rebind = false;
-        if (t >= this.held.get(lane).end - this.window) this.release(lane, t);
+        if (t >= this.held.get(lane).end - this.frostWindow) this.release(lane, t);
       }
       return;
     }

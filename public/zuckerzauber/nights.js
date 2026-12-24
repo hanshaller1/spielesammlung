@@ -841,7 +841,7 @@ function pauseTrial() {
     "paused",
     eyebrow(rites[run.kind][1]) +
       "<h2>Unterbrochen</h2><p>" +
-      duel.boss.tip +
+      pauseHint() +
       "</p>" +
       (run.kind === "path" ? "<p>Abbrechen beendet deine Reise.</p>" : "") +
       main("resume", "Weiter") +

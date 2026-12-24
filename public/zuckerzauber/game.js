@@ -890,6 +890,12 @@ function ending(ring) {
       back("home", "Hauptmenü"),
   );
 }
+function pauseHint() {
+  const frost = Array.from(duel.held.values()).find((n) => n.ice);
+  if (!frost) return duel.boss.tip;
+  const lane = ["links", "in der Mitte", "rechts"][frost.lane];
+  return "Der Eiskristall wartet. Tippe nach „Weiter“ bei „Loslassen“ einmal " + lane + ".";
+}
 function pause() {
   if (view !== "fight" || duel.done) return;
   for (const n of duel.held.values()) if (n.ice) n.rebind = true;
@@ -900,9 +906,7 @@ function pause() {
     "paused",
     eyebrow(modes[prefs.mode] + " · " + roman[level % 5]) +
       "<h2>Unterbrochen</h2><p>" +
-      (Array.from(duel.held.values()).some((n) => n.ice)
-        ? "Nach der Pause beim Ringschluss den Eiskristall antippen."
-        : duel.boss.tip) +
+      pauseHint() +
       "</p>" +
       main("resume", "Weiter") +
       btn("fight", "Neustart") +
@@ -1015,15 +1019,20 @@ menu.onchange = (e) => {
 function press(l, id, stamp) {
   if (view !== "fight" || duel.done || down.has(id)) return;
   if (casting) return chantTap(l);
-  down.set(id, l);
   const at = time(stamp);
+  const held = duel.held.get(l);
+  if (held && !held.rebind && (held.ice ? at <= held.end + duel.frostWindow : at < held.end)) return;
   if (duel.kind !== "answer") music.effect("cut", l);
   duel.press(l, at);
+  // Only the pointer that started this particular hold can finish it.
+  down.set(id, duel.held.get(l));
 }
-function release(id, stamp) {
-  if (!down.has(id)) return;
-  if (view === "fight" && !duel.done) duel.release(down.get(id), time(stamp));
+function release(id, stamp, cancelled = false) {
+  const held = down.get(id);
   down.delete(id);
+  if (!held || view !== "fight" || duel.done || duel.held.get(held.lane) !== held) return;
+  if (cancelled) pause();
+  else duel.release(held.lane, time(stamp));
 }
 byId("pause").onclick = pause;
 byId("lanes").onpointerdown = (e) => {
@@ -1034,7 +1043,8 @@ byId("lanes").onpointerdown = (e) => {
   const l = lanes.reduce((a, b) => (Math.abs(e.clientX - laneX(a)) < Math.abs(e.clientX - laneX(b)) ? a : b));
   press(l, e.pointerId, e.timeStamp);
 };
-window.onpointerup = window.onpointercancel = (e) => release(e.pointerId, e.timeStamp);
+window.onpointerup = (e) => release(e.pointerId, e.timeStamp);
+window.onpointercancel = (e) => release(e.pointerId, e.timeStamp, true);
 const keys = { KeyA: 0, KeyS: 1, KeyD: 2, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 1, ArrowRight: 2 };
 window.onkeydown = (e) => {
   if (e.repeat) return;
