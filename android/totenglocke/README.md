@@ -2,6 +2,14 @@
 
 Ein deutsches Rhythmusspiel mit 45 Duellen in neun Kapiteln, 18 Ausgängen und einem Epilog. Alle Bilder, Schriften, Klänge und Spielfunktionen laufen lokal. Der Browser speichert Kampagne und Rangliste je Schwierigkeitsgrad auf dem Gerät. Die App hat einen eigenen Speicher. Es gibt keinen Abgleich.
 
+## Version 1.3.7 · Der Sternenfall
+
+Im Täglichen Urteil gelten drei Leben für alle fünf Wächter zusammen. Beim Goldkäfer kann keine Sonne ein Leben vortäuschen. Die Auswertung listet die verlorenen Leben auf. Beim Sternenfall beginnt die Folge mit zweimal Mitte, rechts, links halten, einen Schlag später lösen, dann Mitte. Wenn das Gerät Eingaben verzögert weitergibt, wartet die Wertung auf den Zeitstempel. Die Trefferfenster bleiben gleich. Bricht das Gerät eine Berührung beim Halten ab, pausiert das Spiel. Bei Frost zeigt die Pause an, welches Siegel du nach dem Fortsetzen bei „Loslassen“ antippen musst.
+
+Das Menü und jedes der neun Kapitel haben ein eigenes Stück. Tiefe Streicher, schwere Trommeln und kurze metallische Schläge lassen zwischen den Einsätzen Platz. Die Trommel zählt ein und hält den Grundschlag. Ein trockener Holzschlag markiert den Einsatz, auch zwischen zwei Schlägen. In der Zweiten Stimme hörst du drei kurze, verschieden hohe Klänge ohne Begleitung. Beide Introfilme haben eine neue Tonspur.
+
+Unter **Optionen → Bild & Klang** regelt **Musik** die gesamte Musik einschließlich Takt und Einsätzen. Mit **Begleitung** (Vorgabe 60 %) kannst du die übrigen Stimmen bis auf 0 % zurücknehmen. Das Vorspiel der zweiten Stimme bleibt dabei hörbar. **Effekte** regelt unter anderem deine Treffer und Antworten.
+
 ## Version 1.3.4 · Im Takt
 
 Beim Start bleibt das erste Bild der passenden Filmfassung sichtbar, bis das Video läuft und ein Bild bereitsteht. Ton und Überspringen funktionieren schon während des Ladens.
@@ -30,7 +38,7 @@ Auf dem Titelbild öffnet **Spielmodi** die neun Prüfungen. Die Kampagne bleibt
 | Gebrochene Glocke | Links und rechts die Schultern, in der Mitte die Maske zerstören. Erst danach wird das Herz verwundbar. |
 | Dein Bruder | Nach drei verschiedenen besiegten Wächtern und zwölf Treffern. Gespeichert werden lokal bis zu 96 Treffer mit gerundeten Zeitabständen, Fehlerzahlen je Spur und die letzten drei Gegenmelodien. |
 
-Die **Waffenkammer** schaltet sieben Waffen über gesammelte Splitter frei. Die Waffe gilt ab Beginn einer neuen Prüfung. Urteil, Messe und Zweite Stimme haben feste Ausrüstung. **Verfluchte Gaben** mit fünf verschiedenen Nachteilen findest du in der Prozession und der ewigen Nacht. **Blutrausch** steigert Glühen, Trommeln, Chor und Schaden bei 10, 20, 30 und 50 Treffern. Das **Bestiarium** enthält 45 Porträts, Kampftipps, Siege, Medaillen und acht Titel. Ein makelloser Sieg öffnet die Kupferstichansicht.
+Die **Waffenkammer** schaltet sieben Waffen über gesammelte Splitter frei. Die Waffe gilt ab Beginn einer neuen Prüfung. Urteil, Messe und Zweite Stimme haben feste Ausrüstung. **Verfluchte Gaben** mit fünf verschiedenen Nachteilen findest du in der Prozession und der ewigen Nacht. **Blutrausch** steigert Glühen, Trommeln, Begleitung und Schaden bei 10, 20, 30 und 50 Treffern. Das **Bestiarium** enthält 45 Porträts, Kampftipps, Siege, Medaillen und acht Titel. Ein makelloser Sieg öffnet die Kupferstichansicht.
 
 Beim **Gegenläuten** halten die Angriffe nach Druck auf Q oder die gefüllte Anzeige an. Spiele drei Siegel mit A, S, D oder per Touch. ASD verursacht Schaden, AAS heilt, SSA halbiert das Tempo, SSS löscht die nächste Welle und DSA spiegelt vier Angriffe. Im Tagesurteil und unter der Krone der Toten bleibt die Heilung gesperrt. Die Melodien lassen sich im Menü vorhören.
 
@@ -82,4 +90,4 @@ Der Android-Build verwendet die Dateien aus `public/totenglocke` als lokale Asse
 
 ## Gestaltung und Klang
 
-Die Illustrationen und ihr Prompt-Set sind in `Bildnachweis.md` dokumentiert. Die OFL-Lizenzen für Cinzel Decorative und Barlow Condensed liegen bei den Webdateien. `score.js` erzeugt alle musikalischen Stimmen, den Hallraum, die Glocken und die Effekte in Echtzeit. `duel.js` enthält die Angriffsmuster in Achteln und die Wertung. Die AudioContext-Uhr steuert die Darstellung und das Trefferfenster.
+Die Illustrationen und ihr Prompt-Set sind in `Bildnachweis.md` dokumentiert. Die OFL-Lizenzen für Cinzel Decorative und Barlow Condensed liegen bei den Webdateien. Die Stücke und Einzelklänge wurden mit Sound erstellt. `score.js` spielt die zehn lokalen MP3-Aufnahmen im Spieltempo ab und ruft 17 kurze Klänge aus `schlag.wav` ab. `duel.js` enthält die Angriffsmuster in Achteln und die Wertung. Die AudioContext-Uhr steuert die Darstellung und das Trefferfenster.
