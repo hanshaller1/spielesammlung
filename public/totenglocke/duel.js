@@ -894,6 +894,10 @@ class Duel {
     }
     this.bars++;
   }
+  mend(amount) {
+    this.hp = Math.min(this.max, this.hp + amount);
+    return true;
+  }
   hit(n, perfect) {
     n.state = 2;
     this.hits++;
@@ -906,12 +910,11 @@ class Duel {
     const bell = !this.lesson && this.charge >= this.cap;
     if (bell) {
       this.charge = 0;
-      if (this.items.includes(4)) this.hp = Math.min(this.max, this.hp + 1);
+      if (this.items.includes(4)) this.mend(1);
     }
     if (n.sun && ++this.suns === 3) {
-      this.hp = Math.min(this.max, this.hp + 1);
       this.suns = 0;
-      this.emit("heal", n);
+      if (this.mend(1)) this.emit("heal", n);
     }
     let damage =
       (this.items.includes(6) && this.combo % 10 === 0 ? 6 : 0) +
@@ -940,20 +943,23 @@ class Duel {
     this.win = win;
     this.emit(win ? "win" : "loss");
   }
-  update(t) {
+  update(t, pendingInput = 0) {
     if (this.done) return;
+    // Only rendering waits for queued events. Inputs settle deadlines immediately
+    // against their original timestamp, even when dispatched after a frame.
+    const deadline = t - pendingInput;
     if (t > this.bars * 8 * this.beat) this.next();
     for (let n of this.notes) {
       if (n.state === 0 && n.phantom && t >= n.time + 0.12) {
         n.state = 2;
         this.score += 75;
         this.emit("dodge", n);
-      } else if (n.state === 0 && n.sun && t > n.time + this.window) n.state = 2;
-      else if (n.state === 0 && t > n.time + this.window) {
+      } else if (n.state === 0 && n.sun && deadline > n.time + this.window) n.state = 2;
+      else if (n.state === 0 && deadline > n.time + this.window) {
         this.lastExpired = n;
         this.miss(n, "late");
       } else if (n.state === 1 && n.ice) {
-        if (t > n.end + this.window + 0.04) {
+        if (deadline > n.end + this.window + 0.04) {
           this.held.delete(n.lane);
           this.miss(n, "frozen");
         }
@@ -971,7 +977,7 @@ class Duel {
     if (this.held.has(lane)) {
       if (this.held.get(lane).rebind) {
         this.held.get(lane).rebind = false;
-        if (t >= this.held.get(lane).end - this.window) this.release(lane, t);
+        if (t >= this.held.get(lane).end - this.window - 0.04) this.release(lane, t);
       }
       return;
     }

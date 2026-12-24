@@ -368,10 +368,11 @@ function outputDelay(m, now) {
   }
   return m.lag || 0;
 }
+const inputQueueMs = 150;
 function time(stamp) {
   if (casting) return casting.t;
   const now = performance.now(),
-    queued = stamp > 0 ? Math.max(0, Math.min(150, now - stamp)) * 0.001 : 0;
+    queued = stamp > 0 ? Math.max(0, Math.min(inputQueueMs, now - stamp)) * 0.001 : 0;
   return ((music.c.currentTime - outputDelay(music, now) - queued - music.start) * duel.beat) / music.beat;
 }
 const btn = (a, t, c = "") =>
@@ -758,12 +759,12 @@ function event(type, n) {
   const bad = ["frozen", "trap", "early", "late", "wrong", "short"].includes(type);
   const title = {
     guard: "Geschützt",
-    frozen: "Zu spät",
+    frozen: "Frost zu spät gelöst",
     trap: "Trugbild",
     early: "Zu früh",
     late: "Verpasst",
     wrong: duel.kind === "answer" ? "Gesucht war " + ["links", "Mitte", "rechts"][n.lane] : "Falsche Seite",
-    short: "Zu kurz",
+    short: n.ice ? "Frost zu früh gelöst" : "Zu kurz",
     perfect: "Perfekt",
     hit: n.sun ? "Sonne" : n.gold ? "Konter" : "Pariert",
     hold: n.ice ? "Frost" : "Halten",
@@ -908,6 +909,12 @@ function ending(ring) {
       back("home", "Hauptmenü"),
   );
 }
+function pauseHint() {
+  const frost = Array.from(duel.held.values()).find((n) => n.ice);
+  if (!frost) return duel.boss.tip;
+  const lane = ["links", "in der Mitte", "rechts"][frost.lane];
+  return "Frost unterbrochen. Nach „Weiter“ bei „Loslassen“ einmal " + lane + " tippen.";
+}
 function pause() {
   if (view !== "fight" || duel.done) return;
   for (const n of duel.held.values()) if (n.ice) n.rebind = true;
@@ -918,9 +925,7 @@ function pause() {
     "paused",
     eyebrow(modes[prefs.mode] + " · " + roman[level % 5]) +
       "<h2>Unterbrochen</h2><p>" +
-      (Array.from(duel.held.values()).some((n) => n.ice)
-        ? "Nach der Pause beim Ringschluss das Eissiegel antippen."
-        : duel.boss.tip) +
+      pauseHint() +
       "</p>" +
       main("resume", "Weiter") +
       btn("fight", "Neustart") +
@@ -1032,6 +1037,9 @@ menu.onchange = (e) => {
 function press(l, id, stamp) {
   if (view !== "fight" || duel.done || down.has(id)) return;
   if (casting) return chantTap(l);
+  // A second finger on the same seal must not release the first finger’s hold.
+  const held = duel.held.get(l);
+  if (held && !held.rebind) return;
   down.set(id, l);
   const at = time(stamp);
   if (duel.kind !== "answer") music.effect("cut", l);
@@ -1051,7 +1059,14 @@ byId("lanes").onpointerdown = (e) => {
   const l = lanes.reduce((a, b) => (Math.abs(e.clientX - laneX(a)) < Math.abs(e.clientX - laneX(b)) ? a : b));
   press(l, e.pointerId, e.timeStamp);
 };
-window.onpointerup = window.onpointercancel = (e) => release(e.pointerId, e.timeStamp);
+window.onpointerup = (e) => release(e.pointerId, e.timeStamp);
+window.onpointercancel = (e) => {
+  // A cancelled gesture carries no intentional release time. Pause a hold
+  // so the player can finish it using the regular resume controls.
+  const lane = down.get(e.pointerId);
+  down.delete(e.pointerId);
+  if (view === "fight" && duel.held.has(lane)) pause();
+};
 const keys = { KeyA: 0, KeyS: 1, KeyD: 2, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 1, ArrowRight: 2 };
 window.onkeydown = (e) => {
   if (e.repeat) return;

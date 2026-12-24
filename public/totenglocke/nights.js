@@ -391,6 +391,7 @@ function startTrial(kind) {
   };
   if (kind === "day") {
     run.hp = run.max = 3;
+    run.lostLives = [];
     run.order = dailyOrder(seed);
   }
   if (kind === "path") {
@@ -719,6 +720,7 @@ function endTrial(win) {
       r.best +
       " in Folge</p>" +
       detail +
+      (k === "day" && r.lostLives.length ? "<p>" + r.lostLives.join("<br>") + "</p>" : "") +
       (!win
         ? "<p>" +
           (k === "wax" ? "Die Kerze ist erloschen." : "Keine Leben mehr.") +
@@ -859,7 +861,7 @@ function pauseTrial() {
     "paused",
     eyebrow(rites[run.kind][1]) +
       "<h2>Unterbrochen</h2><p>" +
-      duel.boss.tip +
+      pauseHint() +
       "</p>" +
       (run.kind === "path" ? "<p>Abbrechen beendet deine Reise.</p>" : "") +
       main("resume", "Weiter") +
@@ -979,6 +981,19 @@ function chantTap(l) {
 }
 function specialEvent(type, n) {
   const d = duel;
+  if (d.kind === "day" && n && run.lostLives.length < d.max - d.hp) {
+    const cause = {
+      trap: "Trugbild getroffen",
+      wrong: "Falsche Seite",
+      late: "Einsatz verpasst",
+      short: n.ice ? "Frost zu früh gelöst" : "Zu kurz gehalten",
+      frozen: "Frost zu spät gelöst",
+    }[type];
+    if (cause) {
+      const lane = ["links", "Mitte", "rechts"][n.lane];
+      run.lostLives.push("Runde " + (run.wins + 1) + " · " + cause + " (" + lane + ")");
+    }
+  }
   if (type === "win" || type === "loss") {
     if (type === "loss" && run.kind === "path") {
       legacy.journey = null;

@@ -165,3 +165,89 @@ test("All guardians tolerate early and late taps across three speeds, including 
           assert.equal(d.win, true, id);
         }
 });
+
+test("Sternenfall keeps a valid queued touch or frost release after the next frame", () => {
+  const lag = 0.15;
+  for (const point of ["down", "up", "next"]) {
+    const d = new RiteDuel({ kind: "day", level: 42, mode: 1, hp: 1, max: 3 }, noop);
+    const [first, echo, mask, frost, counter] = d.notes;
+    assert.equal([first, echo, mask, frost, counter].map((n) => n.lane).join(""), "11201");
+    assert(frost.ice);
+    for (const n of [first, echo, mask]) d.press(n.lane, n.time);
+    const touch = (n, action) => {
+      const t = (action === "up" ? n.end + 0.04 : n.time) + d.window - 0.05;
+      if (point === action) d.update(t + 0.11, lag);
+      if (action === "up") d.release(n.lane, t);
+      else d.press(n.lane, t);
+    };
+    touch(frost, "down");
+    touch(frost, "up");
+    touch(counter, "next");
+    assert.equal(d.hp, 1, point);
+    assert.equal(d.hits, 5);
+    assert.equal(d.failed, 0);
+  }
+});
+
+test("The display queue does not widen the hit window or forgive missing inputs", () => {
+  for (const genuineMiss of [true, false]) {
+    const d = new RiteDuel({ kind: "day", level: 42, mode: 1, hp: 1, max: 3 }, noop);
+    const deadline = d.notes[0].time + d.window;
+    d.update(deadline + 0.05, 0.15);
+    assert(!d.done);
+    if (genuineMiss) d.update(deadline + 0.16, 0.15);
+    else d.press(1, deadline + 0.01);
+    assert(d.done && !d.win);
+    assert.equal(d.failed, 1);
+  }
+});
+
+test("The Goldkäfer never announces or displays a temporary heal in the daily challenge", () => {
+  const events = [];
+  const d = new RiteDuel({ kind: "day", level: 31, mode: 1, hp: 1, max: 3 }, (type) => {
+    events.push(type);
+    assert.equal(d.hp, 1, type);
+  });
+  for (let i = 0; i < 3; i++) d.hit({ ...noteAt(0, i), sun: true }, true);
+  assert(!events.includes("heal"));
+});
+
+test("A cancelled touch pauses a hold, a second finger cannot break it, and an actual short tap still costs a life", () => {
+  const g = src("game");
+  const input = g.slice(g.indexOf("function press(l,"), g.indexOf('byId("pause").onclick'));
+  const listeners = g.slice(g.indexOf("window.onpointerup ="), g.indexOf("const keys ="));
+  for (const cancel of [true, false]) {
+    const d = new RiteDuel({ kind: "day", level: 42, mode: 1, max: 3, hp: 1 }, noop);
+    const [first, echo, mask, frost] = d.notes;
+    for (const n of [first, echo, mask]) d.press(n.lane, n.time);
+    let pauses = 0;
+    const window = {};
+    const down = new Map();
+    const press = runInNewContext(input + listeners + "\npress", {
+      down, window, duel: d, view: "fight", casting: null,
+      time: (stamp) => stamp, music: { effect: noop },
+      pause() {
+        pauses++;
+        frost.rebind = true;
+        down.clear();
+      },
+    });
+    press(0, 3, frost.time);
+    press(0, 4, frost.time + 0.02);
+    window.onpointerup({ pointerId: 4, timeStamp: frost.time + 0.04 });
+    assert.equal(d.held.get(0), frost);
+    if (cancel) {
+      window.onpointercancel({ pointerId: 3, timeStamp: frost.time + 0.06 });
+      assert.equal(pauses, 1);
+      assert.equal(d.hp, 1);
+      press(0, 5, frost.end - d.window - 0.02);
+      assert.equal(d.hits, 4);
+      assert.equal(d.failed, 0);
+    } else {
+      window.onpointerup({ pointerId: 3, timeStamp: frost.time + 0.06 });
+      assert.equal(pauses, 0);
+      assert.equal(d.hp, 0);
+      assert.equal(d.failed, 1);
+    }
+  }
+});

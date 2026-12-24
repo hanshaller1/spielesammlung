@@ -51,7 +51,7 @@ const trials = [
     "day",
     "Tägliches Urteil",
     "urteil",
-    "Fünf Wächter, drei Leben, keine Heilung. Jeder siebte Angriff verblasst. Alle spielen mit derselben Klinge im Rittertempo.",
+    "Drei Leben für alle fünf Wächter zusammen. Keine Heilung. Jeder siebte Angriff verblasst. Alle spielen mit derselben Klinge im Rittertempo.",
   ],
   [
     "mass",
@@ -391,7 +391,7 @@ class RiteDuel extends Duel {
       if (this.silence && n.time < this.silence) n.state = 2;
     }
   }
-  update(t) {
+  update(t, pendingInput = 0) {
     if (this.done) return;
     if (this.kind === "wax") {
       // Count-in is free. An accurate run is sustainable even with long pauses.
@@ -424,7 +424,7 @@ class RiteDuel extends Duel {
           }
         }
     }
-    super.update(t);
+    super.update(t, pendingInput);
   }
   deal(dmg, lane) {
     if (this.foes) {
@@ -471,16 +471,14 @@ class RiteDuel extends Duel {
     this.waxCredit = 0;
   }
   mend(amount) {
-    if (!this.cursed(3) && this.kind !== "day") this.hp = Math.min(this.max, this.hp + amount);
+    return this.kind !== "day" && !this.cursed(3) && super.mend(amount);
   }
   hit(n, perfect) {
-    const score = this.score,
-      hp = this.hp;
+    const score = this.score;
     this.timing += Math.abs(n.delta || 0);
 
     super.hit(n, perfect);
     this.last = n.time;
-    if (this.cursed(3) || this.kind === "day") this.hp = hp;
     if (this.cursed(2)) this.score += 2 * (this.score - score);
   }
   miss(n, kind) {
