@@ -173,20 +173,24 @@ window.backGame=function(){
 function inputPos(e){return {x:(e.clientX-innerWidth*.5)/scale+200,y:(e.clientY-innerHeight*.5)/scale+H*.5}}
 function findButton(x,y){return buttons.find(a=>Math.abs(a.x-x)<a.w/2&&Math.abs(a.y-y)<a.h/2)}
 addEventListener('pointerdown',e=>{
- if(!ready||pressed||travel||!e.isPrimary)return;
+ // A new touch replaces one whose release never arrived, e.g. behind a context menu.
+ if(!ready||travel||!e.isPrimary||e.button)return;
  resume();audioOn();
  let {x,y}=inputPos(e);
  pressed={x,y,id:e.pointerId,btn:findButton(x,y)};
 });
-addEventListener('pointercancel',()=>pressed=null);
+addEventListener('pointercancel',e=>{if(pressed&&e.pointerId===pressed.id)pressed=null});
 addEventListener('pointerup',e=>{
  if(!pressed||e.pointerId!==pressed.id)return;
+ // Browsers allow sound only once a touch is released.
+ audioOn();
  let {x,y}=inputPos(e),dx=x-pressed.x,dy=y-pressed.y,b=pressed.btn;pressed=null;
+ if(travel)return;
  if(b){
   if(Math.abs(x-b.x)<b.w/2+5&&Math.abs(y-b.y)<b.h/2+5){fx();b.action()}
   return
  }
- if(mode!=='game'||travel)return;
+ if(mode!=='game')return;
  if(Math.hypot(dx,dy)<16){
   let [u,v]=where(p);dx=x-u;dy=(y-v)/.788;
   if(Math.hypot(dx,dy)<sz*.39||Math.abs(y-boardY)>sz*n*.43+17)return;
@@ -194,7 +198,8 @@ addEventListener('pointerup',e=>{
  move(Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3));
 });
 addEventListener('keydown',e=>{
+ if(!ready||e.repeat)return;
  let dir=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].indexOf(e.key);
- if(dir>=0)move(dir);
+ if(dir>=0){audioOn();move(dir)}
  if(e.key==='Escape')backGame();
 });

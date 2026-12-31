@@ -396,15 +396,22 @@ function draw(){
 }
 let last=0;
 function tick(now){
- if(now-last<14){requestAnimationFrame(tick);return}
+ // Cap at 60 to 90 frames without halving the rate of 75 and 90 Hz screens.
+ if(now-last<10){requestAnimationFrame(tick);return}
  let dt=min(.064,(now-last)/1000);last=now;
  if(!paused){update(dt);draw()}
  requestAnimationFrame(tick)
 }
-ctx.fillStyle='#4cc7ff';ctx.fillRect(0,0,canvas.width,canvas.height);
-ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale*dpr,scale*dpr);ctx.lineJoin='round';
-label('Hops & Pieps',0,-16,32,'#fff',700,'sans-serif',ink,6);label('Gleich geht’s los …',0,32,19,ink,600,'sans-serif');ctx.restore();
+function splash(txt){
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#4cc7ff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale*dpr,scale*dpr);ctx.lineJoin='round';
+ label('Hops & Pieps',0,-16,32,'#fff',700,'sans-serif',ink,6);label(txt,0,32,19,ink,600,'sans-serif');
+}
+splash('Gleich geht’s los …');
 const keys=['gate','shroom',...Array.from({length:18},(_,i)=>'t'+(6+i)),'buddy','peep','nest','pad','isle','hero','hero1','hero2','hero3','bun0','bun1','bun2','bun3','rock0','rock1','rock2','tree0','tree1','tree2','t0','t1','t2','t3','t4','t5'];
 Promise.all(keys.map(key=>new Promise((resolve,reject)=>{
  const im=imgs[key]=new Image();im.onload=resolve;im.onerror=()=>reject(key);im.src=key+'.png'
-})).concat([document.fonts.load('700 52px Soft').catch(()=>{}),document.fonts.load('600 18px Text').catch(()=>{})])).then(()=>{ready=true;requestAnimationFrame(tick)});
+})).concat([document.fonts.load('700 52px Soft').catch(()=>{}),document.fonts.load('600 18px Text').catch(()=>{})])).then(()=>{ready=true;requestAnimationFrame(tick)}).catch(()=>{
+ splash('Laden hat nicht geklappt. Tippe hier!');
+ addEventListener('pointerup',()=>location.reload(),{once:true});
+});
