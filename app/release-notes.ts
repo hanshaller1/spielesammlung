@@ -9,6 +9,22 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.54",
+    title: "Zuckerzauber – Backen nach Gehör",
+    date: "31. Dezember 2026",
+    changes: [
+      "Zuckerzauber hat komplett neue, fröhliche Musik. Trommel und Klatschen geben in jedem Rezept denselben klaren Takt vor.",
+      "Die Melodie spielt genau die Töne, die du treffen musst: links tief, Mitte höher, rechts am höchsten. Jede Welt hat ihr eigenes Instrument, vom Glockenspiel bis zur Steeldrum.",
+      "Menü und Introfilm haben ebenfalls neue Musik.",
+    ],
+    commits: [
+      { id: "89ad447", description: "Gemeinsame Klangbausteine für beide Rhythmusspiele" },
+      { id: "2a549a3", description: "Zuckerzauber: Neue Musik als Partitur mit klarem Takt" },
+      { id: "5a8c513", description: "Zuckerzauber: Neue Tonspur für den Introfilm" },
+      { id: "f2fe00d", description: "Zuckerzauber: Android-Version 1.0.6 mit WAV-Wiedergabe" },
+    ],
+  },
+  {
     version: "0.4.53",
     title: "Totenglocke – Nach Gehör",
     date: "31. Dezember 2026",
