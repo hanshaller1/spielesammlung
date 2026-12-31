@@ -2,6 +2,10 @@
 
 Ein deutsches Rhythmusspiel mit 45 Duellen in neun Kapiteln, 18 Ausgängen und einem Epilog. Alle Bilder, Schriften, Klänge und Spielfunktionen laufen lokal. Der Browser speichert Kampagne und Rangliste je Schwierigkeitsgrad auf dem Gerät. Die App hat einen eigenen Speicher. Es gibt keinen Abgleich.
 
+## Version 1.3.11 · Alles geprüft
+
+Mit dem Mondbogen zählt auf der schwersten Stufe kein violettes Kreuz mehr als verpasst. Ein Tipp auf einen gerade gespiegelten Angriff verbraucht nicht mehr den nächsten Angriff derselben Spur.
+
 ## Version 1.3.10 · Die zweite Stimme
 
 Bei „Die zweite Stimme“ zählt jetzt die Reihenfolge der Töne. Vorher galten richtige Muster als falsch, wenn die Antwort einen Schlag zu früh oder zu spät begann. Treffer im Takt geben weiterhin Bonuspunkte. Eine unvollständige Antwort kostet ein Leben. Die Regel der Runde steht groß bei „Jetzt du“.
