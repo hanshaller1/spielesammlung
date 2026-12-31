@@ -9,6 +9,26 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.53",
+    title: "Totenglocke – Nach Gehör",
+    date: "31. Dezember 2026",
+    changes: [
+      "Totenglocke hat komplett neue, düstere Musik. Pauke und Kette geben in jedem Kampf denselben klaren Takt vor. Die Melodie spielt genau deine Treffer: links tief, Mitte höher, rechts am höchsten.",
+      "Jeder der 45 Wächter hat ein eigenes Stück im exakten Tempo des Kampfes. Beide Introfilme haben eine neue Tonspur.",
+      "In beiden Spielen verbraucht sich der Spiegelbann bzw. die Zaubermühle nicht mehr an violetten Kreuzen und Sonnen. Ein Tipp neben eine Sonne kostet nichts mehr.",
+      "Der Endlosmodus nutzt ab dem zehnten Sieg beide Sondermuster. Die Zurück-Taste beendet bei der Gabenwahl nicht mehr den ganzen Lauf.",
+      "Totenglocke: Ein zweiter Finger kann ein Halten nicht mehr abbrechen. Zuckerzauber: „Sing mit Momo“ zeigt am Ende die richtige Runde.",
+    ],
+    commits: [
+      { id: "7c048b3", description: "Totenglocke: Regelfehler in den Spielmodi und beim Halten" },
+      { id: "92a4e8f", description: "Zuckerzauber: Regelfehler in den Spielmodi und Rundenanzeige" },
+      { id: "8657917", description: "Totenglocke: Neue Musik als Partitur mit klarem Takt" },
+      { id: "0b39488", description: "Totenglocke: Neue Tonspur für beide Introfilme" },
+      { id: "2752919", description: "Totenglocke: Android-Version 1.3.8" },
+      { id: "f42f4e8", description: "Zuckerzauber: Android-Version 1.0.5" },
+    ],
+  },
+  {
     version: "0.4.52",
     title: "Zuckerzauber – Faire Treffer und verlässliche Herzen",
     date: "24. Dezember 2026",
