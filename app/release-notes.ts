@@ -9,6 +9,20 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.56",
+    title: "Hops & Pieps – Alle Küken ins Nest",
+    date: "31. Dezember 2026",
+    changes: [
+      "Hilf Hops, auf 192 Inseln in zwölf Welten alle Küken ins Nest zu bringen. Wer den kürzesten Weg findet, sammelt drei Sterne.",
+      "Blüten, Portale, Schlüssel, Brücken, Drehscheiben und Sprungpilze verändern den Weg. Mit „Tipp“ findest du den nächsten Zug.",
+      "Die Android-Fassung läuft offline. Beim Update bleiben die bisherigen Spielstände erhalten.",
+    ],
+    commits: [
+      { id: "4bf0ce0", description: "Hops & Pieps mit 192 Inseln, Levelgenerator und Tests in der Spielesammlung" },
+      { id: "130f2db", description: "Android-App 3.0 mit Offline-Build und Spielstandtests" },
+    ],
+  },
+  {
     version: "0.4.55",
     title: "Taktwerk – Ein Kern, viele Lieder",
     date: "31. Dezember 2026",
