@@ -316,7 +316,7 @@ test("Tapping along with a call is ignored, wrong tones and unfinished replies c
 });
 
 test("A rest never counts as missed, however narrow the window is", () => {
-  // The bow on the hardest level has a window shorter than a rest is shown.
+  // The executioner’s sword on the hardest level has a window shorter than a rest is shown.
   const seen = [];
   const d = new RiteDuel({ kind: "wax", level: 9, mode: 2, weapon: 2, bpm: 110, life: 80 }, (e) => seen.push(e));
   assert(d.window < 0.12);

@@ -13,7 +13,7 @@ export const releaseNotes: ReleaseNote[] = [
     title: "Totenglocke und Zuckerzauber – Alles geprüft",
     date: "31. Dezember 2026",
     changes: [
-      "Auf der schwersten Stufe zählt ein violettes Kreuz mit dem Mondbogen und seinem Gegenstück in Zuckerzauber nicht mehr als verpasst.",
+      "Auf der schwersten Stufe zählt ein violettes Kreuz mit Richtschwert oder Goldspatel nicht mehr als verpasst.",
       "Bei aktivem Spiegelbann oder aktiver Zaubermühle verbraucht ein Tipp auf einen abgewehrten Ton nicht mehr den nächsten.",
     ],
     commits: [
