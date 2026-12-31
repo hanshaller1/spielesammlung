@@ -41,12 +41,13 @@ public final class BakeryActivity extends Activity {
                     String type = name.endsWith(".html") ? "text/html"
                         : name.endsWith(".js") ? "application/javascript"
                         : name.endsWith(".css") ? "text/css"
+                        : name.endsWith(".wav") ? "audio/wav"
                         : name.endsWith(".mp4") ? "video/mp4"
                         : name.endsWith(".webp") ? "image/webp" : name.endsWith(".svg") ? "image/svg+xml"
                         : name.endsWith(".woff2") ? "font/woff2" : null;
                     if (type != null && name.matches("[a-z0-9]+[.][a-z0-9]+")) {
                         try {
-                            return new WebResourceResponse(type, type.startsWith("video") || type.startsWith("font") || type.equals("image/webp") ? null : "UTF-8",
+                            return new WebResourceResponse(type, type.startsWith("audio") || type.startsWith("video") || type.startsWith("font") || type.equals("image/webp") ? null : "UTF-8",
                                 getAssets().open(name));
                         } catch (IOException ignored) { }
                     }
