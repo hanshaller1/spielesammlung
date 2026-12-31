@@ -2,6 +2,12 @@
 
 Ein deutsches Rhythmusspiel mit 45 Duellen in neun Kapiteln, 18 Ausgängen und einem Epilog. Alle Bilder, Schriften, Klänge und Spielfunktionen laufen lokal. Der Browser speichert Kampagne und Rangliste je Schwierigkeitsgrad auf dem Gerät. Die App hat einen eigenen Speicher. Es gibt keinen Abgleich.
 
+## Version 1.3.9 · Ein Lied für jede Nacht
+
+Jeder der 45 Wächter hat jetzt eine eigene Harmoniefolge und eine eigene Gegenmelodie. Jeder Spielmodus hat ein eigenes Lied, oft mit eigenem Instrument. In den Modi mit wechselnden Gegnern ändern sich Tonart und Melodie von Kampf zu Kampf. Titel, Spielmodi und alle neun Kapitel haben eigene Menümusik. Das Intro hat ein neues, düstereres Lied, dessen Motiv das Titelmenü weiterführt.
+
+In „Die letzte Kerze“ wirken jetzt alle Waffen: Die Seelensichel gibt nach acht perfekten Treffern Wachs zurück, die Schattenklinge trifft ab einem Drittel Wachs doppelt.
+
 ## Version 1.3.8 · Nach Gehör
 
 Die Musik ist komplett neu. Statt Aufnahmen spielt eine Partitur im Tempo des Kampfes, auch beim Zeitbruch. Jeder Wächter hat ein eigenes Stück, jedes Kapitel eine eigene Melodiestimme. Der Takt ist überall gleich: schwere Pauke auf eins, Kette auf zwei und vier, leichtere Pauke auf drei. Vier Schläge zählen ein.
@@ -48,7 +54,7 @@ Die **Waffenkammer** schaltet sieben Waffen über gesammelte Splitter frei. Die 
 
 Beim **Gegenläuten** halten die Angriffe nach Druck auf Q oder die gefüllte Anzeige an. Spiele drei Siegel mit A, S, D oder per Touch. ASD verursacht Schaden, AAS heilt, SSA halbiert das Tempo, SSS löscht die nächste Welle und DSA spiegelt vier Angriffe. Im Tagesurteil und unter der Krone der Toten bleibt die Heilung gesperrt. Die Melodien lassen sich im Menü vorhören.
 
-Die neuen Ranglisten und Freischaltungen verwenden einen eigenen lokalen Speicherplatz. Die zusätzlichen Regeln stehen in `ritual.js`, Spielablauf, Anzeigen und zusätzliche Musik in `nights.js`.
+Die neuen Ranglisten und Freischaltungen verwenden einen eigenen lokalen Speicherplatz. Die Spielregeln, die Modi, ihre Menüs, die Eingabe und der Klangmotor liegen in `public/taktwerk` und gelten für Totenglocke und Zuckerzauber gemeinsam. Eine Korrektur dort wirkt in beiden Spielen. Eigene Inhalte stehen im Spielordner: `daten.js` mit Mustern und Stufen, `worte.js` mit allen Texten der Modi, `score.js` mit Instrumenten und Liedern, `world.js` und `nights.js` mit den Zeichnungen.
 
 ## Version 1.2 · Neun Nächte
 
@@ -96,4 +102,4 @@ Der Android-Build verwendet die Dateien aus `public/totenglocke` als lokale Asse
 
 ## Gestaltung und Klang
 
-Die Illustrationen und ihr Prompt-Set sind in `Bildnachweis.md` dokumentiert. Die OFL-Lizenzen für Cinzel Decorative und Barlow Condensed liegen bei den Webdateien. `scripts/totenglocke-klang.py` berechnet alle Instrumente der Musik ohne fremde Aufnahmen und schreibt `gruft.wav` sowie die Tabelle in `score.js`. `score.js` enthält die Partituren. Die 17 kurzen Effekte liegen in `schlag.wav`. `duel.js` enthält die Angriffsmuster in Achteln und die Wertung. Die AudioContext-Uhr steuert die Darstellung und das Trefferfenster.
+Die Illustrationen und ihr Prompt-Set sind in `Bildnachweis.md` dokumentiert. Die OFL-Lizenzen für Cinzel Decorative und Barlow Condensed liegen bei den Webdateien. `scripts/totenglocke-klang.py` berechnet alle Instrumente der Musik ohne fremde Aufnahmen und schreibt `gruft.wav` sowie die Tabelle in `score.js`. `score.js` enthält die Partituren. `scripts/totenglocke-intro.py` komponiert die Tonspur der Introfilme. Die kurzen Effekte liegen in `schlag.wav`. `daten.js` enthält die Angriffsmuster in Achteln. Die AudioContext-Uhr steuert die Darstellung und das Trefferfenster.

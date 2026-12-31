@@ -6,7 +6,7 @@ Im Browser `public/zuckerzauber/index.html` aufrufen. Das neunsekündige Intro s
 
 ## Musik
 
-Jede Welt hat ein eigenes Melodieinstrument, jedes Rezept ein eigenes fröhliches Stück in Dur. Der Takt ist überall gleich: Trommel auf eins und drei, Klatschen auf zwei und vier, vier Schläge zum Einzählen. Die Melodie spielt genau die Töne, die zu treffen sind: links tief, Mitte höher, rechts am höchsten. Blaue Töne klingen so lange, wie gehalten wird. Beim Eis klingelt eine Triangel zum Loslassen. Bei violetten Kreuzen schweigt die Melodie.
+Jede Welt hat ein eigenes Melodieinstrument, jedes Rezept eine eigene Harmoniefolge und Gegenmelodie in Dur. Auch jeder Spielmodus hat sein eigenes Lied. Titel, Spielmodi und alle neun Welten haben eigene Menümusik. Der Takt ist überall gleich: Trommel auf eins und drei, Klatschen auf zwei und vier, vier Schläge zum Einzählen. Die Melodie spielt genau die Töne, die zu treffen sind: links tief, Mitte höher, rechts am höchsten. Blaue Töne klingen so lange, wie gehalten wird. Beim Eis klingelt eine Triangel zum Loslassen. Bei violetten Kreuzen schweigt die Melodie.
 
 ## Noten
 
@@ -42,4 +42,6 @@ node scripts/zuckerzauber-offline.mjs
 
 Die Ausgaben liegen unter `outputs/zuckerzauber`. Die HTML-Datei enthält alle Ressourcen. Die APK ist für lokale Tests signiert. Den Testschlüssel unter `work/zuckerzauber` lokal aufbewahren. Für Store-Veröffentlichungen einen eigenen Release-Schlüssel verwenden. Voraussetzung ist Android 9 oder neuer mit aktuellem Android System WebView.
 
-`score.js` enthält die Partituren der Spielmusik. `scripts/zuckerzauber-klang.py` berechnet alle Instrumente ohne fremde Aufnahmen und schreibt `backstube.wav`. Die Klangbausteine teilt es sich mit der Totenglocke in `scripts/klangwerk.py`. Das Intro ist eine vorgerenderte 3D-Animation mit 270 Bildern und eigener Stereospur. Die Schrift Baloo 2 liegt mit ihrer OFL-Lizenz im Spielordner. Die Illustrationen und die verwendeten Prompts sind in Bildnachweis.md beschrieben.
+Die Spielregeln, die Modi, ihre Menüs, die Eingabe und der Klangmotor liegen in `public/taktwerk` und gelten für Totenglocke und Zuckerzauber gemeinsam. Eine Korrektur dort wirkt in beiden Spielen. Eigene Inhalte stehen im Spielordner: `daten.js` mit Mustern und Stufen, `worte.js` mit allen Texten der Modi, `score.js` mit Instrumenten und Liedern, `world.js` und `nights.js` mit den Zeichnungen.
+
+`score.js` enthält die Lieder. `scripts/zuckerzauber-klang.py` berechnet alle Instrumente ohne fremde Aufnahmen und schreibt `backstube.wav`. Die Klangbausteine teilt es sich mit der Totenglocke in `scripts/klangwerk.py`. Das Intro ist eine vorgerenderte 3D-Animation mit 270 Bildern und eigener Stereospur. Die Schrift Baloo 2 liegt mit ihrer OFL-Lizenz im Spielordner. Die Illustrationen und die verwendeten Prompts sind in Bildnachweis.md beschrieben.
