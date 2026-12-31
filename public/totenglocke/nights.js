@@ -29,7 +29,8 @@ function drawAnswer(t) {
   }[phase];
   const rule = ["Wie gehört", "Links und rechts tauschen", "Rückwärts spielen"][c.rule];
   label("Runde " + (round + 1) + " / 9  ·  " + rule, W / 2, H * 0.313, Math.max(14, U * 0.043), "#fff0ce");
-  label(cue, W / 2, H * 0.425, U * 0.062, phase === "reply" ? "#adffe4" : "#ffe6a5", "Requiem");
+  const long = c.rule && (phase === "ready" || phase === "reply");
+  label(cue, W / 2, H * 0.425, U * (long ? 0.05 : 0.062), phase === "reply" ? "#adffe4" : "#ffe6a5", "Requiem");
   for (let j = 0; j < c.song.length; j++) {
     const result = c.results?.[j],
       current = (phase === "call" || phase === "reply") && j === slot;
