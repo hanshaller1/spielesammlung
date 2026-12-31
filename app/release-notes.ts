@@ -9,6 +9,19 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.59",
+    title: "Totenglocke und Zuckerzauber – Alles geprüft",
+    date: "31. Dezember 2026",
+    changes: [
+      "Auf der schwersten Stufe zählt ein violettes Kreuz mit dem Mondbogen und seinem Gegenstück in Zuckerzauber nicht mehr als verpasst.",
+      "Bei aktivem Spiegelbann oder aktiver Zaubermühle verbraucht ein Tipp auf einen abgewehrten Ton nicht mehr den nächsten.",
+    ],
+    commits: [
+      { id: "741ede3", description: "Pausenkreuze und Spiegelbann richtig werten" },
+      { id: "49fd854", description: "Android-Versionen 1.3.11 und 1.1.2" },
+    ],
+  },
+  {
     version: "0.4.58",
     title: "Totenglocke und Zuckerzauber – Richtig ist richtig",
     date: "31. Dezember 2026",
