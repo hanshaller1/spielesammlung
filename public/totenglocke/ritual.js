@@ -367,10 +367,18 @@ class RiteDuel extends Duel {
         "2-1-0-1-C-B-A---",
       ];
     }
-    if (k === "night" && p.wins >= 5 && i % 3 === 2)
+    // Substitute phrases advance by their own turn. Indexing them by bar
+    // would always select the same entries.
+    let turn = this.foes ? Math.floor(i / 2) : i;
+    if (k === "night" && p.wins >= 5 && i % 3 === 2) {
+      turn = Math.floor(i / 3);
       pool = keepers[(source + 7 + p.wins) % keepers.length].bars;
-    if (k === "night" && p.wins >= 10 && i % 4 === 3) pool = ["0-12--A0-2-1--C-", "0--1-2-A-10-12-B"];
-    const phrase = pool[(this.foes ? Math.floor(i / 2) : i) % pool.length];
+    }
+    if (k === "night" && p.wins >= 10 && i % 4 === 3) {
+      turn = Math.floor(i / 4);
+      pool = ["0-12--A0-2-1--C-", "0--1-2-A-10-12-B"];
+    }
+    const phrase = pool[turn % pool.length];
     const before = this.notes.length;
     this.boss.bars = [phrase, phrase, phrase, phrase];
     super.next();
@@ -413,8 +421,11 @@ class RiteDuel extends Duel {
     }
     if (this.ward > 0) {
       for (const n of this.notes)
-        if (!n.state && n.time <= t && this.ward > 0) {
+        // Rests and optional suns are no attacks and must not use up the ward.
+        if (!n.state && !n.phantom && !n.sun && n.time <= t && this.ward > 0) {
           n.state = 2;
+          // A tap for this reflected note must not count against the next one.
+          this.lastExpired = n;
           this.ward--;
           this.deal(4, n.lane);
           this.emit("reflected", n);

@@ -895,8 +895,9 @@ class Duel {
     this.bars++;
   }
   mend(amount) {
-    this.hp = Math.min(this.max, this.hp + amount);
-    return true;
+    const before = this.hp;
+    this.hp = Math.min(this.max, before + amount);
+    return this.hp > before;
   }
   hit(n, perfect) {
     n.state = 2;
@@ -1010,7 +1011,11 @@ class Duel {
       }
     }
     if (n.phantom) return this.miss(n, "trap");
-    if (n.lane !== lane) return this.miss(n, "wrong");
+    if (n.lane !== lane) {
+      // Suns are optional, so a stray tap beside one costs nothing.
+      if (n.sun) return;
+      return this.miss(n, "wrong");
+    }
     const delta = t - n.time;
     n.delta = delta;
     n.perfect = Math.abs(delta) < [0.115, 0.09, 0.07][this.mode];

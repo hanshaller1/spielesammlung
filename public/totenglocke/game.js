@@ -1041,17 +1041,19 @@ function press(l, id, stamp) {
   if (view !== "fight" || duel.done || down.has(id)) return;
   if (casting) return chantTap(l);
   // A second finger on the same seal must not release the first finger’s hold.
-  const held = duel.held.get(l);
-  if (held && !held.rebind) return;
-  down.set(id, l);
-  const at = time(stamp);
+  const at = time(stamp),
+    held = duel.held.get(l);
+  if (held && !held.rebind && (held.ice || at < held.end)) return;
   if (duel.kind !== "answer" && duel.kind !== "mass") music.effect("cut", l);
   duel.press(l, at);
+  // Only the pointer that started this particular hold can finish it.
+  down.set(id, duel.held.get(l));
 }
 function release(id, stamp) {
-  if (!down.has(id)) return;
-  if (view === "fight" && !duel.done) duel.release(down.get(id), time(stamp));
+  const held = down.get(id);
   down.delete(id);
+  if (!held || view !== "fight" || duel.done || duel.held.get(held.lane) !== held) return;
+  duel.release(held.lane, time(stamp));
 }
 byId("pause").onclick = pause;
 byId("lanes").onpointerdown = (e) => {
@@ -1066,9 +1068,9 @@ window.onpointerup = (e) => release(e.pointerId, e.timeStamp);
 window.onpointercancel = (e) => {
   // A cancelled gesture carries no intentional release time. Pause a hold
   // so the player can finish it using the regular resume controls.
-  const lane = down.get(e.pointerId);
+  const held = down.get(e.pointerId);
   down.delete(e.pointerId);
-  if (view === "fight" && duel.held.has(lane)) pause();
+  if (view === "fight" && held && duel.held.get(held.lane) === held) pause();
 };
 const keys = { KeyA: 0, KeyS: 1, KeyD: 2, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 1, ArrowRight: 2 };
 window.onkeydown = (e) => {

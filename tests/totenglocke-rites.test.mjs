@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 const {
+  noteAt,
   RiteDuel,
   dayStamp,
   dailyOrder,
@@ -23,7 +24,7 @@ const {
   ["duel", "ritual"]
     .map((name) => readFileSync(new URL("../public/totenglocke/" + name + ".js", import.meta.url), "utf8"))
     .join("\n;") +
-    "\n;({RiteDuel,dayStamp,dailyOrder,itinerary,arms,hexes,runGift,healRun,freshRun,chants,pairings,answers,shadowPhrases,keepers,massScore,offerList})",
+    "\n;({noteAt,RiteDuel,dayStamp,dailyOrder,itinerary,arms,hexes,runGift,healRun,freshRun,chants,pairings,answers,shadowPhrases,keepers,massScore,offerList})",
 );
 const make = (kind, plan = {}) => new RiteDuel({ level: 0, seed: 77, mode: 1, kind, ...plan }, () => {});
 function play(d) {
@@ -203,4 +204,55 @@ test("Only plain blades fade under the curse, daily attacks keep their original 
       assert.equal(!!inDaily, !n.ink && !n.phantom && count % 7 === 0);
     }
   }
+});
+
+test("The mirror ward ignores rests and suns, and a tap for a reflected note is free", () => {
+  const plan = { kind: "night", level: 0, mode: 1, wins: 0, life: 500, bpm: 120 };
+  for (const extra of [{ phantom: true }, { sun: true }]) {
+    const d = new RiteDuel(plan, () => {});
+    d.notes = [noteAt(0, 3, extra), noteAt(1, 4)];
+    d.ward = 4;
+    d.update(3.01);
+    assert.equal(d.ward, 4);
+    d.update(4.01);
+    assert.equal(d.ward, 3);
+  }
+  const d = new RiteDuel(plan, () => {});
+  d.notes = [noteAt(0, 3), noteAt(1, 3.25)];
+  d.ward = 1;
+  d.update(3.02);
+  d.press(0, 3.1);
+  assert.equal(d.failed, 0);
+  d.press(1, 3.25);
+  assert.equal(d.hits, 1);
+});
+
+test("A stray tap beside an optional sun costs nothing", () => {
+  const d = new RiteDuel({ kind: "night", level: 0, mode: 1, wins: 0, life: 500 }, () => {});
+  d.notes = [noteAt(0, 3, { sun: true }), noteAt(1, 5)];
+  const hp = d.hp;
+  d.press(2, 3);
+  assert.equal(d.hp, hp);
+  assert.equal(d.failed, 0);
+  d.press(0, 3.02);
+  assert.equal(d.hits, 1);
+});
+
+test("The endless night uses both of its late phrases", () => {
+  const d = new RiteDuel({ kind: "night", level: 0, mode: 1, wins: 10, bpm: 100 }, () => {});
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) {
+    d.next();
+    seen.add(d.boss.bars[0]);
+  }
+  assert(seen.has("0-12--A0-2-1--C-") && seen.has("0--1-2-A-10-12-B"));
+});
+
+test("An answer run remembers the round in which it ended", () => {
+  const d = new RiteDuel({ kind: "answer", level: 1, mode: 1, seed: 5, bpm: 85, hp: 1 }, () => {});
+  for (const n of d.notes.slice(0, 6)) d.press(n.lane, n.time);
+  const n = d.notes.find((n) => !n.state);
+  d.press((n.lane + 1) % 3, n.time);
+  assert(d.done && !d.win);
+  assert.equal(d.lastRound, 2);
 });

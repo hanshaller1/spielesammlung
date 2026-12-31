@@ -251,3 +251,20 @@ test("A cancelled touch pauses a hold, a second finger cannot break it, and an a
     }
   }
 });
+
+test("Lifting the finger of an earlier tap cannot break a hold started by another finger", () => {
+  const g = src("game");
+  const input = g.slice(g.indexOf("function press(l,"), g.indexOf('byId("pause").onclick'));
+  const d = new Duel(0, 1, [], noop);
+  d.notes = [noteAt(0, 3), { ...noteAt(0, 3.7, { hold: true }), end: 4.5 }];
+  const { press, release } = runInNewContext(input + "\n({press,release})", {
+    down: new Map(), duel: d, view: "fight", casting: null, time: (stamp) => stamp, music: { effect: noop },
+  });
+  press(0, 1, 3);
+  press(0, 2, 3.7);
+  release(1, 3.8);
+  assert.equal(d.failed, 0);
+  release(2, 4.5);
+  assert.equal(d.hits, 2);
+  assert.equal(d.failed, 0);
+});

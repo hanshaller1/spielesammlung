@@ -527,7 +527,10 @@ function routeEvent(n) {
   if (n.stop === 1) actions = main("rest", "Trinken");
   if (n.stop === 4 && run.hp > 1) actions = main("blood", "Opfern");
   if (n.stop === 6)
-    actions = (run.coins >= 2 ? btn("give", "2 Münzen für 2 Leben") : "") + btn("rob", "Drei Münzen nehmen");
+    actions =
+      (run.coins >= 2 && run.hp < run.max && !run.curses.includes(3)
+        ? btn("give", "2 Münzen für 2 Leben")
+        : "") + btn("rob", "Drei Münzen nehmen");
   if (n.stop === 7) actions = main("coin", "Münze werfen");
   if (n.stop === 8) actions = prizes(false, 2) + btn("lastCurse", "Fluch wählen");
   panel(
@@ -592,6 +595,8 @@ function darkOffer(curse) {
       btn(curse ? "light" : "dark", curse ? "Zum Segen" : "Zum Fluch", "back") +
       back("pass", "Verzichten"),
     "bann",
+    // The system back button must not discard a running endless trial.
+    curse ? "dark" : "light",
   );
 }
 
