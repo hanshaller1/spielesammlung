@@ -160,7 +160,9 @@ const movements = [
   [16, 36, 23, "0-1-2---1-0-C---", "2-0-1-A---2-0-B-"],
   [36, 56, 28, "01--2-11--0-A-C-", "22--0-1-02--C-A-"],
   [56, 80, 40, "1-2-B---0-1-C-A-", "02--1--2-B--0-C-"],
-  [80, 88, 0, "----------------", "----------------"],
+  // A breather with one calm note per bar half. Never leave a movement empty:
+  // forty seconds without anything to play look like a frozen game.
+  [80, 88, 16, "0-------1-------", "2-------B-------"],
   [88, 120, 45, "01-21-B-02-1-C-A", "2-11-02-A-C-1-B-"],
 ].map((row, i) => [movementNames[i], ...row]);
 function massScore(b) {

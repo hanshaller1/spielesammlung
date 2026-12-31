@@ -103,16 +103,17 @@ test("The title, the modes and all nine worlds have their own menu song", () => 
   }
 });
 
-test("The mass changes its lead at each movement and counts back in after the rest", () => {
+test("The mass changes its lead at each movement and only softens the beat for its breather", () => {
   const d = new RiteDuel({ kind: "mass", level: 44, mode: 1 }, () => {});
   const events = schedule(d, 1, 959);
   const lead = cues(events);
   assert.equal(lead.length, d.notes.length);
-  const names = [0, 16, 36, 56, 88].map((bar) => lead.find((t) => t.beat >= bar * 8 - 1e-7).sound);
-  assert.deepEqual(names, [0, 1, 2, 3, 5].map((i) => worlds[repertoire.concert[i]].lead));
-  const dry = events.filter((t) => t.bus === "pulse");
-  assert(!dry.some((t) => t.beat >= 640 - 1e-7 && t.beat < 700 - 1e-7));
-  assert.equal(dry.filter((t) => t.beat >= 700 - 1e-7 && t.beat < 704 - 1e-7 && [low, clap].includes(t.sound)).length, 4);
+  const names = [0, 16, 36, 56, 80, 88].map((bar) => lead.find((t) => t.beat >= bar * 8 - 1e-7).sound);
+  assert.deepEqual(names, [0, 1, 2, 3, 4, 5].map((i) => worlds[repertoire.concert[i]].lead));
+  const drums = events.filter((t) => t.bus === "pulse" && [low, clap].includes(t.sound) && t.beat < 958);
+  // One stroke on every beat of the ten minutes, softer in the breather.
+  assert.equal(drums.length, 958);
+  assert(drums[660].volume < drums[600].volume && drums[704].volume > drums[660].volume);
 });
 
 test("Left always sounds lower than the middle and the middle lower than right", () => {

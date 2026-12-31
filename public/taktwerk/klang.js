@@ -266,7 +266,9 @@ class Klangwerk {
   // identical in every bout and never drops out, so it can be counted blind.
   pulse(step, t) {
     const { low, clap, click, air, accent = 1 } = this.drums,
-      push = this.chart.combo >= 20 ? accent : 1,
+      // The breather of the concert keeps the beat, only much softer.
+      calm = this.chart.kind === "mass" && step >= 80 * 16 && step < 88 * 16 - 8,
+      push = calm ? 0.45 : this.chart.combo >= 20 ? accent : 1,
       i = step % 8;
     if (step % 2) return this.note(air[0], this.bus, t, 0, air[1]);
     if (i % 4 === 0) this.note(low[0], this.bus, t, 0, low[i ? 2 : 1] * push);
@@ -317,8 +319,7 @@ class Klangwerk {
         continue;
       }
       this.accompaniment(s, t);
-      // The concert pauses for eight bars. Four beats count you back in.
-      if (!d || (d.kind === "mass" && s >= 80 * 16 && s < 88 * 16 - 8)) continue;
+      if (!d) continue;
       this.pulse(s, t);
       for (const n of d.notes) {
         if (n.time / d.beat > s / 2 + 0.2) break;

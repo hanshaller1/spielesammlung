@@ -338,3 +338,16 @@ test("A tap for a reflected note does not use up the next note of its lane", () 
   assert.equal(d.hits, 1);
   assert.equal(d.failed, 0);
 });
+
+test("No song leaves the player without anything to play for long", () => {
+  const longest = (notes) => {
+    const times = notes.filter((n) => !n.phantom).map((n) => n.time);
+    return Math.max(...times.slice(1).map((t, i) => t - times[i]));
+  };
+  assert(longest(massScore(0.625)) < 3);
+  for (let level = 0; level < 45; level++) {
+    const d = new RiteDuel({ kind: "night", level, mode: 0, wins: 0, life: 500 }, () => {});
+    for (let i = 0; i < 16; i++) d.next();
+    assert(longest(d.notes) < 6, "level " + level + ": " + longest(d.notes));
+  }
+});
