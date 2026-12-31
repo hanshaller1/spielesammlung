@@ -9,6 +9,24 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.55",
+    title: "Taktwerk – Ein Kern, viele Lieder",
+    date: "31. Dezember 2026",
+    changes: [
+      "Totenglocke und Zuckerzauber teilen sich jetzt Regeln, Spielmodi und Klangmotor. Verbesserungen kommen dadurch immer in beiden Spielen an.",
+      "Jedes Level hat eine eigene Harmoniefolge und Gegenmelodie, jeder Spielmodus ein eigenes Lied. Titel, Spielmodi und alle neun Welten haben eigene Menümusik.",
+      "Totenglocke: Das Intro hat ein neues, düstereres Lied.",
+      "In „Die letzte Kerze“ und im „Lichterfest“ wirken jetzt alle Waffen und Backgeräte.",
+      "Zuckerzauber: Das Tagesrezept zeigt am Ende, wo Herzen verloren gingen.",
+    ],
+    commits: [
+      { id: "ee295a6", description: "Gemeinsamer Kern Taktwerk mit eigenen Liedern je Level und Modus" },
+      { id: "37c6a09", description: "Totenglocke: Neues Lied für den Introfilm" },
+      { id: "1d211fc", description: "Tests vor jeder Veröffentlichung" },
+      { id: "f88ee8f", description: "Android-Versionen 1.3.9 und 1.1.0" },
+    ],
+  },
+  {
     version: "0.4.54",
     title: "Zuckerzauber – Backen nach Gehör",
     date: "31. Dezember 2026",
