@@ -12,6 +12,13 @@ const games: Array<{
   meta: string;
 }> = [
   {
+    href: sitePath("/hops-und-pieps/index.html"),
+    image: `${publicBasePath}/startseite/hops-und-pieps.png`,
+    title: "Hops & Pieps",
+    description: "Hilf Hops, alle Küken einzusammeln und ins Nest zu bringen.",
+    meta: "192 Inseln · 12 Welten · 576 Sterne",
+  },
+  {
     href: sitePath("/zuckerzauber/index.html"),
     image: `${publicBasePath}/zuckerzauber/icon.webp`,
     title: "Zuckerzauber",
