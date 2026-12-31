@@ -1,14 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-const src = (file) =>
-  readFileSync(new URL("../public/zuckerzauber/" + file + ".js", import.meta.url), "utf8");
+import { quellen } from "./spielquellen.mjs";
+const src = quellen("zuckerzauber");
 const { RiteDuel } = runInNewContext(src("duel") + "\n" + src("ritual") + "\n;({RiteDuel})");
 const noop = () => {};
 test("A cancelled touch pauses a hold, a second finger cannot break it, and an actual short tap still costs a life", () => {
   const g = src("game");
-  const input = g.slice(g.indexOf("function press(l,"), g.indexOf('byId("pause").onclick'));
+  const input = src("input").slice(src("input").indexOf("function press("));
   const listeners = g.slice(g.indexOf("window.onpointerup ="), g.indexOf("const keys ="));
   for (const cancel of [true, false]) {
     const d = new RiteDuel({ kind: "day", level: 42, mode: 1, max: 3, hp: 1 }, noop);

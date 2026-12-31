@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { quellen } from "./spielquellen.mjs";
 
 // Capture projected positions at the canvas boundary without a browser dependency.
 function setup() {
@@ -40,7 +40,7 @@ function setup() {
     document: { getElementById: () => ({ style: {}, getContext: () => ctx }) },
   };
   const src = ["duel", "world"]
-    .map((name) => readFileSync(new URL("../public/totenglocke/" + name + ".js", import.meta.url), "utf8"))
+    .map(quellen("totenglocke"))
     .join("\n;");
   return {
     ...runInNewContext(

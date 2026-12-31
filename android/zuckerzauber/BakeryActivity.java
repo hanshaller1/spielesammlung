@@ -45,7 +45,7 @@ public final class BakeryActivity extends Activity {
                         : name.endsWith(".mp4") ? "video/mp4"
                         : name.endsWith(".webp") ? "image/webp" : name.endsWith(".svg") ? "image/svg+xml"
                         : name.endsWith(".woff2") ? "font/woff2" : null;
-                    if (type != null && name.matches("[a-z0-9]+[.][a-z0-9]+")) {
+                    if (type != null && name.matches("(taktwerk/)?[a-z0-9]+[.][a-z0-9]+")) {
                         try {
                             return new WebResourceResponse(type, type.startsWith("audio") || type.startsWith("video") || type.startsWith("font") || type.equals("image/webp") ? null : "UTF-8",
                                 getAssets().open(name));

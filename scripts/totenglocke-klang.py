@@ -40,8 +40,12 @@ leads = {
     "laute": lambda m: string(m, 1.05, lambda k: k**-0.8 * abs(np.sin(k * 0.55)) * np.exp(-((k - 3) / 9) ** 2) + 0.01, lambda k: 0.24 / k**0.35, 2e-4, 26, knock=0.8, knock_hz=2600, detune=0.0016),
     "klavier": lambda m: string(m, 1.05, lambda k: k**-1.25 * abs(np.sin(k * 0.39)) + 0.004, lambda k: 0.55 / k**0.5, 4e-4, 22, knock=0.55, knock_hz=1800, detune=0.0005, mix=0.24),
     "turmspiel": lambda m: modal(m, 1.05, [(0.5, 0.35, 0.6), (1, 1, 0.55), (1.19, 0.3, 0.4), (2, 0.85, 0.42), (3, 0.4, 0.25), (4, 0.4, 0.2), (6.1, 0.2, 0.09)], 0.5, 8000, 0.0008, 0.26),
+    # Eigene Stimmen der Spielmodi.
+    "drehleier": lambda m: string(m, 1.05, lambda k: k**-0.5 * (0.35 + 0.65 * abs(np.sin(k * 0.7))), lambda k: 0.6 / k**0.15, 0, 26, knock=0.5, knock_hz=5000, detune=0.0024),
+    "krypta": lambda m: modal(m, 1.05, [(0.5, 0.5, 0.6), (1, 1, 0.5), (2, 0.35, 0.3), (2.41, 0.4, 0.34), (5.12, 0.35, 0.1), (8.3, 0.15, 0.04)], 0.55, 3500, 0.0011, 0.34),
+    "amboss": lambda m: modal(m, 0.9, [(1, 1, 0.3), (2.76, 0.6, 0.22), (5.4, 0.5, 0.16), (8.93, 0.35, 0.08)], 0.7, 10000, 0.0012, 0.2),
+    "totenchor": lambda m: modal(m, 1.05, [(k, k**-0.7 * (0.05 + np.exp(-(((k * hz(m) - 520) / 260) ** 2)) + 0.6 * np.exp(-(((k * hz(m) - 1000) / 260) ** 2)) + 0.25 * np.exp(-(((k * hz(m) - 2700) / 500) ** 2))), 0.5) for k in range(1, 18)], 0.45, 3000, 0.0032, 0.34),
 }
-
 for name, make in leads.items():
     shots[name] = [(m, present(make(m))) for m in (58, 67)]
 loops = {

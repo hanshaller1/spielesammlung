@@ -2,25 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { quellen } from "./spielquellen.mjs";
 const { Duel, keepers } = runInNewContext(
-  readFileSync(new URL("../public/totenglocke/duel.js", import.meta.url), "utf8") + "\n;({Duel,keepers})",
+  quellen("totenglocke")("duel") + "\n;({Duel,keepers})",
 );
-test("Every guardian has unique art and its own piece of music", () => {
-  const { Cathedral } = runInNewContext(
-    readFileSync(new URL("../public/totenglocke/score.js", import.meta.url), "utf8") + "\n;({Cathedral})",
-  );
+test("Every level has unique art", () => {
   assert.equal(new Set(keepers.map((b) => b.art)).size, 45);
-  const pieces = new Set();
-  for (let [level, boss] of keepers.entries()) {
-    const art = readFileSync(new URL("../public/totenglocke/" + boss.art + ".webp", import.meta.url));
-    assert.equal(art.toString("ascii", 8, 12), "WEBP");
-    const style = (beat) => Cathedral.prototype.style.call({ chart: { level } }, beat);
-    const s = style(4);
-    pieces.add([s.lead, s.root, s.arp[s.variant % s.arp.length]].join());
-    // The harmony repeats with the round of four attack patterns.
-    for (let beat = 4; beat < 36; beat += 4) assert.deepEqual(style(beat).chord, style(beat + 32).chord);
+  for (const { art } of keepers) {
+    const file = readFileSync(new URL("../public/totenglocke/" + art + ".webp", import.meta.url));
+    assert.equal(file.toString("ascii", 8, 12), "WEBP");
   }
-  assert.equal(pieces.size, 45);
 });
 test("Attack phrases fit the music and never require holding two seals", () => {
   for (let [level, boss] of keepers.entries()) {

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-const src = (file) => readFileSync(new URL("../public/totenglocke/" + file + ".js", import.meta.url), "utf8");
+import { quellen } from "./spielquellen.mjs";
+const src = quellen("totenglocke");
 const { Duel, RiteDuel, drawBag, noteAt } = runInNewContext(
   src("duel") + "\n" + src("ritual") + "\n;({Duel,RiteDuel,drawBag,noteAt})",
 );
@@ -114,7 +114,7 @@ test("Answer display, scheduled call and response notes share each beat and rule
 });
 
 test("Audio position uses event time, output delay and the slow spell exactly once", () => {
-  const g = src("game"),
+  const g = src("input"),
     c = { currentTime: 10, getOutputTimestamp: () => ({ contextTime: 9.9, performanceTime: 980 }) };
   const scope = {
     prefs: { offset: 0 },
@@ -124,7 +124,7 @@ test("Audio position uses event time, output delay and the slow spell exactly on
     casting: null,
   };
   const read = runInNewContext(
-    g.slice(g.indexOf("function outputDelay"), g.indexOf("function audio()")) + "\n;time",
+    g + "\n;time",
     scope,
   );
   assert(Math.abs(read(960) - 0.94) < 1e-6);
@@ -214,7 +214,7 @@ test("The Goldkäfer never announces or displays a temporary heal in the daily c
 
 test("A cancelled touch pauses a hold, a second finger cannot break it, and an actual short tap still costs a life", () => {
   const g = src("game");
-  const input = g.slice(g.indexOf("function press(l,"), g.indexOf('byId("pause").onclick'));
+  const input = src("input").slice(src("input").indexOf("function press("));
   const listeners = g.slice(g.indexOf("window.onpointerup ="), g.indexOf("const keys ="));
   for (const cancel of [true, false]) {
     const d = new RiteDuel({ kind: "day", level: 42, mode: 1, max: 3, hp: 1 }, noop);
@@ -254,7 +254,7 @@ test("A cancelled touch pauses a hold, a second finger cannot break it, and an a
 
 test("Lifting the finger of an earlier tap cannot break a hold started by another finger", () => {
   const g = src("game");
-  const input = g.slice(g.indexOf("function press(l,"), g.indexOf('byId("pause").onclick'));
+  const input = src("input").slice(src("input").indexOf("function press("));
   const d = new Duel(0, 1, [], noop);
   d.notes = [noteAt(0, 3), { ...noteAt(0, 3.7, { hold: true }), end: 4.5 }];
   const { press, release } = runInNewContext(input + "\n({press,release})", {

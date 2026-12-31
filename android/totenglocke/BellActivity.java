@@ -46,7 +46,7 @@ public final class BellActivity extends Activity {
                         : name.endsWith(".wav") ? "audio/wav"
                         : name.endsWith(".mp4") ? "video/mp4"
                         : name.endsWith(".woff2") ? "font/woff2" : null;
-                    if (type != null && name.matches("[a-z]+[.][a-z0-9]+")) {
+                    if (type != null && name.matches("(taktwerk/)?[a-z0-9]+[.][a-z0-9]+")) {
                         try {
                             return new WebResourceResponse(type, type.startsWith("font") || type.startsWith("audio") || type.startsWith("video") || type.equals("image/webp") ? null : "UTF-8",
                                 getAssets().open(name));

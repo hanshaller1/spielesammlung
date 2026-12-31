@@ -1,9 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-const src = (file) =>
-  readFileSync(new URL("../public/zuckerzauber/" + file + ".js", import.meta.url), "utf8");
+import { quellen } from "./spielquellen.mjs";
+const src = quellen("zuckerzauber");
 const { RiteDuel, dailyOrder, noteAt } = runInNewContext(
   src("duel") + "\n" + src("ritual") + "\n;({RiteDuel,dailyOrder,noteAt})",
 );

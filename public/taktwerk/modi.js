@@ -1,99 +1,7 @@
 "use strict";
-// Gameplay rules shared by the new trials. All times use the same beat clock as the score.
-const arms = [
-  ["Schneebesen", "Ausgewogen. Jeder fünfte perfekte Treffer löst einen Zauber aus.", 0, "#ffcc7c", 1],
-  ["Doppellöffel", "Kurze Doppelschläge zählen zwei Schritte extra.", 2, "#8ff5fc", 1.5],
-  ["Goldspatel", "Gold zählt fünf Schritte extra. Trefferfenster 19 % kleiner.", 4, "#fff1c4", 0.67],
-  ["Herzform", "Acht perfekte Treffer schenken ein Herz.", 6, "#82e9a1", 1.25],
-  ["Zaubermixer", "Zauber zählen doppelt. Die Melodie lädt schneller.", 9, "#ffa63e", 0.5],
-  ["Glücksschürze", "Doppelte Backkraft bei höchstens zwei Herzen.", 13, "#c297ff", 0.75],
-  ["Streuselmühle", "Alle fünf Serientreffer steigt deine Backkraft, bis zu vier Punkte.", 18, "#ff655b", 2],
-];
-const hexes = [
-  ["Extra Zimt", "Doppelte Backkraft. Höchstens zwei Herzen."],
-  ["Wackelpudding", "Längeres Trefferfenster. Der Puls verschiebt sich."],
-  ["Puderzucker", "Dreifache Punkte. Erdbeeren verblassen."],
-  ["Glücksstern", "Eine zweite Chance pro Reise. Keine neuen Herzen."],
-  ["Zuckerperle", "Perfekte Schläge zählen doppelt. Andere kosten zwei Serientreffer."],
-];
-const chants = [
-  ["012", "Sahnewolke", "18 Schritte voran"],
-  ["001", "Kuschelpause", "Zwei Herzen dazu"],
-  ["110", "Zeitlupe", "Acht Schläge im halben Tempo"],
-  ["111", "Teezeit", "Eine Runde ausruhen"],
-  ["210", "Zaubermühle", "Vier Zutaten automatisch sammeln"],
-];
-const pairings = [
-  [6, 10],
-  [2, 31],
-  [15, 26],
-  [4, 24],
-  [7, 37],
-  [16, 21],
-  [14, 44],
-  [28, 33],
-  [0, 9],
-];
-const trials = [
-  [
-    "path",
-    "Die Backreise",
-    "marsch",
-    "Wähle deinen Weg durch neun Welten. Herzen und Extras reisen mit. Sind die Herzen leer, endet die Reise. Zuckerperlen bleiben.",
-  ],
-  [
-    "night",
-    "Endlos backen",
-    "ewig",
-    "Immer schneller backen! Nach jedem fünften Rezept wählst du ein Extra oder ein Gewürz mit einer kniffligen Regel.",
-  ],
-  [
-    "day",
-    "Tagesrezept",
-    "urteil",
-    "Fünf Rezepte, drei Herzen, kein Nachschub. Jede siebte Zutat verblasst. Alle spielen mit dem Schneebesen im flotten Tempo.",
-  ],
-  [
-    "mass",
-    "Das Backkonzert",
-    "messe",
-    "Sechs Sätze in zehn Minuten. Deine Treffer spielen die Oberstimme. Kein Ausscheiden, nur Musik und Wertung.",
-  ],
-  [
-    "twins",
-    "Doppelbacken",
-    "zwist",
-    "Zwei Rezepte geben abwechselnd den Takt vor. Tippe auf einen Namen oder drücke 1 oder 2, um das Rezept zu wählen, das du füllen möchtest.",
-  ],
-  [
-    "wax",
-    "Lichterfest",
-    "kerze",
-    "Jeder richtige Ton gibt dir die Zeit seit der letzten Zutat zurück. Perfekte Töne schenken extra Wachs. Fehler kosten Wachs.",
-  ],
-  [
-    "answer",
-    "Sing mit Momo",
-    "stimme",
-    "Höre die Tonfolge und spiele sie im gleichen Puls zurück. Runde 1–3 genau so. Runde 4–6 links und rechts tauschen. Runde 7–9 vom letzten Ton zum ersten.",
-  ],
-  [
-    "plate",
-    "Drei Schüsseln",
-    "panzer",
-    "Jede Spur mischt eine andere Creme. Bring alle drei Zahlen auf null, dann kannst du die Torte fertig backen.",
-  ],
-  [
-    "shadow",
-    "Momos Lied",
-    "bruder",
-    "Momo macht aus deinen letzten Tönen, Pausen und Melodien ein eigenes Lied. Alles bleibt auf diesem Gerät.",
-  ],
-];
-const rites = trials.reduce((all, t) => {
-  all[t[0]] = t;
-  return all;
-}, {});
+// Taktwerk: rules of the nine game modes. All times use the same beat clock as
+// the music. Names and descriptions come from the game's worte.js.
+const rites = Object.fromEntries(trials.map((t) => [t[0], t]));
 function randomSource(seed) {
   let x = seed >>> 0;
   return () => {
@@ -118,17 +26,6 @@ function dailyOrder(day) {
     worlds = drawBag(day * 17, 9);
   return worlds.slice(0, 5).map((w, i) => w * 5 + Math.min(4, Math.max(0, i + (rng() < 0.35 ? -1 : 0))));
 }
-const stops = [
-  ["Händler", "Drei Münzen gegen ein Extra."],
-  ["Saftbar", "Zwei Herzen zurückgewinnen."],
-  ["Vorratskammer", "Wähle ein Extra."],
-  ["Gewürzregal", "Mehr Backkraft mit einer neuen Regel."],
-  ["Marktstand", "Ein Herz gegen fünf Münzen."],
-  ["Geheimraum", "Ein kleines Extra wartet."],
-  ["Die Marktfrau", "Tausche Münzen gegen Herzen oder hole dein Wechselgeld ab."],
-  ["Die Münze", "Wage einen Münzwurf um Herzen oder Gold."],
-  ["Die Schlossküche", "Ein letzter Handel vor dem Turm."],
-];
 function itinerary(seed) {
   const rng = randomSource(seed),
     worlds = drawBag(seed + 19, 8).concat(8),
@@ -257,14 +154,15 @@ function shadowPhrases(profile) {
   }
   return rows.length ? rows : ["0-1-2---1-2-0---"];
 }
+// Start bar, end bar, engraving, then the two alternating phrases.
 const movements = [
-  ["Eingang", 0, 16, 16, "0---1---2---B---", "2---1---0---A---"],
-  ["Die Streicher", 16, 36, 23, "0-1-2---1-0-C---", "2-0-1-A---2-0-B-"],
-  ["Topftrommeln", 36, 56, 28, "01--2-11--0-A-C-", "22--0-1-02--C-A-"],
-  ["Kätzchenchor", 56, 80, 40, "1-2-B---0-1-C-A-", "02--1--2-B--0-C-"],
-  ["Atem", 80, 88, 0, "----------------", "----------------"],
-  ["Festparade", 88, 120, 45, "01-21-B-02-1-C-A", "2-11-02-A-C-1-B-"],
-];
+  [0, 16, 16, "0---1---2---B---", "2---1---0---A---"],
+  [16, 36, 23, "0-1-2---1-0-C---", "2-0-1-A---2-0-B-"],
+  [36, 56, 28, "01--2-11--0-A-C-", "22--0-1-02--C-A-"],
+  [56, 80, 40, "1-2-B---0-1-C-A-", "02--1--2-B--0-C-"],
+  [80, 88, 0, "----------------", "----------------"],
+  [88, 120, 45, "01-21-B-02-1-C-A", "2-11-02-A-C-1-B-"],
+].map((row, i) => [movementNames[i], ...row]);
 function massScore(b) {
   const notes = [];
   for (const [, start, end, , a, c] of movements)
@@ -319,10 +217,8 @@ class RiteDuel extends Duel {
       this.enemy = this.boss.life = 600;
     } else if (k === "answer") {
       this.calls = answers(p.seed, this.beat);
-      this.notes = [].concat(
-        ...this.calls.map((c, i) =>
-          c.answer.map((l, j) => noteAt(l, c.play + j * this.beat, { round: i, slot: j })),
-        ),
+      this.notes = this.calls.flatMap((c, i) =>
+        c.answer.map((l, j) => noteAt(l, c.play + j * this.beat, { round: i, slot: j })),
       );
       this.count = this.enemy = this.boss.life = this.notes.length;
     } else {
@@ -407,8 +303,7 @@ class RiteDuel extends Duel {
   update(t, pendingInput = 0) {
     if (this.done) return;
     if (this.kind === "wax") {
-      // The first two count-in beats are free. Clean play must be sustainable
-      // even when a recipe has long rests or the player skips optional suns.
+      // Count-in is free. An accurate run is sustainable even with long pauses.
       const cost = Math.max(0, t - Math.max(this.elapsed, 2 * this.beat)) * 0.0085;
       this.waxCredit += cost;
       this.wax = Math.max(0, this.wax - cost);
@@ -431,8 +326,7 @@ class RiteDuel extends Duel {
         if (!n.state && !n.phantom && !n.sun && n.time <= t && this.ward > 0) {
           n.state = 2;
           // A tap for this reflected note must not count against the next one.
-          this.lastMissLane = n.lane;
-          this.lastMissTime = n.time + this.window;
+          this.lastExpired = n;
           this.ward--;
           this.deal(4, n.lane);
           this.emit("reflected", n);
@@ -450,9 +344,8 @@ class RiteDuel extends Duel {
       this.foes[i] = Math.max(0, this.foes[i] - dmg);
       if (!this.foes[i]) {
         this.target = 1 - i;
-        // Keep the entire announced phrase playable. Future phrases are
-        // selected by next() from the remaining recipe.
-        for (const n of this.notes) if (n.source === i && !n.state) n.source = this.target;
+        // Keep the announced phrase intact when one guardian falls.
+        for (const n of this.notes) if (n.source === i && n.state !== 2) n.source = this.target;
       }
       this.enemy = this.foes[0] + this.foes[1];
     } else if (this.shell && this.shell.some(Boolean)) {
@@ -465,19 +358,19 @@ class RiteDuel extends Duel {
     const k = this.kind,
       arm = this.weapon;
     if (k === "mass" || k === "answer") {
-      if (k === "answer") {
-        this.lastRound = n.round;
-        this.enemy--;
-        (this.calls[n.round].results ??= [])[n.slot] = true;
-      }
+      if (k === "answer") this.answerResult(n, true);
       return damage;
     }
     if (perfect) this.energy = Math.min(this.need, this.energy + 1);
     if (arm === 1 && this.last !== null && n.time - this.last <= this.beat * 0.61) damage += 2;
     if (arm === 2 && n.gold) damage += 5;
-    if (arm === 3 && perfect && this.perfect % 8 === 0) this.mend(1);
+    // Without lives, the scythe feeds the candle and the shadow blade reads it.
+    if (arm === 3 && perfect && this.perfect % 8 === 0) {
+      if (k === "wax") this.wax = Math.min(1, this.wax + 0.12);
+      else this.mend(1);
+    }
     if (arm === 4 && bell) damage += this.items.includes(7) ? 9 : 5;
-    if (arm === 5 && this.hp <= 2) damage *= 2;
+    if (arm === 5 && (k === "wax" ? this.wax <= 1 / 3 : this.hp <= 2)) damage *= 2;
     if (arm === 6) damage += Math.min(4, Math.floor(this.combo / 5));
     if (this.cursed(0)) damage *= 2;
     if (this.cursed(4)) {
@@ -485,12 +378,13 @@ class RiteDuel extends Duel {
       else this.combo = Math.max(0, this.combo - 3);
     }
     if (this.combo >= 50) damage += 3;
-    if (k === "wax") {
-      this.wax = Math.min(1, this.wax + this.waxCredit + (perfect ? 0.018 : 0));
-      this.waxCredit = 0;
-    }
+    if (k === "wax") this.recoverWax(perfect);
     this.deal(damage, n.lane);
     return damage;
+  }
+  recoverWax(perfect) {
+    this.wax = Math.min(1, this.wax + this.waxCredit + (perfect ? 0.018 : 0));
+    this.waxCredit = 0;
   }
   mend(amount) {
     return this.kind !== "day" && !this.cursed(3) && super.mend(amount);
@@ -521,23 +415,23 @@ class RiteDuel extends Duel {
       this.plan.spent = true;
       this.emit("reborn", n);
     }
-    if (this.kind === "answer") {
-      this.lastRound = n.round;
-      this.enemy--;
-      (this.calls[n.round].results ??= [])[n.slot] = false;
-    }
+    if (this.kind === "answer") this.answerResult(n, false);
     super.miss(n, kind);
     if (this.kind === "answer" && !this.done && this.enemy === 0) this.finish(true);
   }
-  // Use one timeline for the score, the screen and input. "Ready" is
-  // a full beat of rest, not the first response note.
+  answerResult(n, correct) {
+    this.lastRound = n.round;
+    this.enemy--;
+    (this.calls[n.round].results ??= [])[n.slot] = correct;
+  }
+  // One timeline for both the audible call and the on-screen response.
   answerAt(t) {
     const index = this.calls.findIndex((c) => t < c.end - 1e-7);
     if (index < 0) return { phase: "rest", round: this.calls.length - 1, slot: -1 };
-    const c = this.calls[index];
-    const pos = (t - c.start) / this.beat;
-    const slot = Math.floor(pos + 1e-7);
-    const reply = Math.floor((t - c.play) / this.beat + 1e-7);
+    const c = this.calls[index],
+      pos = (t - c.start) / this.beat;
+    const slot = Math.floor(pos + 1e-7),
+      reply = Math.floor((t - c.play) / this.beat + 1e-7);
     const phase =
       slot < 0
         ? "listen"

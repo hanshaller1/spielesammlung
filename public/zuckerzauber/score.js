@@ -1,10 +1,8 @@
 "use strict";
 
-// The music is a score. Every note sits on the beat of the current recipe, so
-// the pulse stays exact at each tempo and in slow motion. Drums and claps carry
-// the beat, one bright voice plays exactly the notes children have to hit:
-// left is low, the middle is higher, right is highest.
+// Zuckerzauber's instruments and songs. The engine is ../taktwerk/klang.js.
 const bakery = "backstube.wav";
+fetchBanks([bakery]);
 
 // Written by scripts/zuckerzauber-klang.py: base note, start, length and, for
 // sustained voices, the two loop points in backstube.wav.
@@ -27,9 +25,14 @@ const instruments = {
   kalimba: [[67, 15.11, 0.9], [76, 16.03, 0.9]],
   toypiano: [[74, 16.95, 0.9], [83, 17.87, 0.9]],
   steeldrum: [[70, 18.79, 0.9], [79, 19.71, 0.9]],
-  akkordeon: [[57, 20.63, 1.66, 20.66, 22.26], [67, 22.31, 1.66, 22.34, 23.94]],
-  miau: [[64, 23.99, 1.86, 24.02, 25.82], [74, 25.87, 1.86, 25.9, 27.7]],
-  floete: [[70, 27.75, 1.66, 27.78, 29.38], [79, 29.43, 1.66, 29.46, 31.06]],
+  banjo: [[67, 20.63, 0.7], [76, 21.35, 0.7]],
+  melodika: [[70, 22.07, 0.8], [79, 22.89, 0.8]],
+  pfeife: [[79, 23.71, 0.8], [88, 24.53, 0.8]],
+  klingel: [[79, 25.35, 1.0], [88, 26.37, 1.0]],
+  katze: [[67, 27.39, 0.8], [76, 28.21, 0.8]],
+  akkordeon: [[57, 29.03, 1.66, 29.06, 30.66], [67, 30.71, 1.66, 30.74, 32.34]],
+  miau: [[64, 32.39, 1.86, 32.42, 34.22], [74, 34.27, 1.86, 34.3, 36.1]],
+  floete: [[70, 36.15, 1.66, 36.18, 37.78], [79, 37.83, 1.66, 37.86, 39.46]],
 };
 // </instrumente>
 
@@ -43,136 +46,80 @@ const harmony = {
   D: [2, [-3, 5, 9], [-3, 2, 5]],
   E: [4, [-1, 4, 7], [-1, 4, 7]],
 };
-// Eight chords of four beats match one round of four patterns. "strum" lists
-// the ukulele's eighths (x for a chord, digits for single strings), "pots" adds
-// small drums between the beats. All roads are in major and lead back home.
-const styles = [
-  { lead: "spieluhr", key: 60, up: 12, roads: ["C A F G C A F G"], strum: ["0.x.2.x."], pots: "........" },
-  { lead: "glockenspiel", key: 60, up: 12, roads: ["C C F C F C G C", "C G C F C A G C"], strum: ["..x...x.", ".xx..xx.", "0.x.2.x."], pots: "......1." },
-  { lead: "marimba", key: 65, up: 0, roads: ["C F C G C F G C", "C A D G C F G C"], strum: ["0.2.1.2.", "0.21.21.", "..x..xx."], pots: "...1..1." },
-  { lead: "xylofon", key: 58, up: 12, roads: ["C G A E F C D G", "C C D G E A D G"], strum: ["..x...x.", "0.x.1.x.", "..xx..x."], pots: ".....1.1" },
-  { lead: "spieluhr", key: 62, up: 12, roads: ["C E F G A E F G", "C A E F C A D G"], strum: ["0.1.2.1.", "0.2.1.2.", "0.12.12."], pots: "........" },
-  { lead: "panfloete", key: 67, up: 0, roads: ["C F G C A F G C", "C D F C A D G C"], strum: ["..xx..x.", "0.x..xx.", "..x..x.x"], pots: "...1...1" },
-  { lead: "drehorgel", key: 65, up: 0, roads: ["C C G G G G C C", "C F C G A D G C"], strum: ["..x...x.", "..x..xx.", ".xx...x."], pots: "......11" },
-  { lead: "kalimba", key: 64, up: 0, roads: ["C D F C C D G C", "C F A G C F G G"], strum: ["0.12.1.2", "0..1.2.1", "0.2..12."], pots: "...1.1.." },
-  { lead: "toypiano", key: 60, up: 12, roads: ["C E A F C E D G", "C F D G E A D G"], strum: ["..x...x.", "0.1.2.x.", "0.x.2.1."], pots: ".......1" },
-  { lead: "steeldrum", key: 67, up: 0, roads: ["C G A F C G F G", "C A F G E F D G"], strum: ["..xx.xx.", ".x.x.xx.", "..x.xxx."], pots: "...1..11" },
+// All roads are in major and lead back home.
+const songbook = {
+  openings: ["C C F C", "C A F G", "C G A F", "C E F G", "C D G C", "C F C G", "C F G C", "C A D G", "C G F C"],
+  answers: ["C F G C", "A F C G", "F G C C", "D G E A", "C F D G", "F C G G", "A D G C", "E F D G", "F D G C"],
+};
+// One line per world. "strum" lists the ukulele's eighths (x for a chord, digits
+// for single strings), "pots" adds small drums between the beats.
+const worlds = [
+  { lead: "glockenspiel", key: 60, up: 12, counterVoice: "akkordeon", strum: ["..x...x.", ".xx..xx.", "0.x.2.x."], pots: ["......1.", "...1....", ".....1.1"] },
+  { lead: "marimba", key: 65, counterVoice: "miau", strum: ["0.2.1.2.", "0.21.21.", "..x..xx."], pots: ["...1..1.", ".......1", "...1.1.."] },
+  { lead: "xylofon", key: 58, up: 12, counterVoice: "akkordeon", strum: ["..x...x.", "0.x.1.x.", "..xx..x."], pots: [".....1.1", "...1...1", ".1...1.."] },
+  { lead: "spieluhr", key: 62, up: 12, counterVoice: "miau", strum: ["0.1.2.1.", "0.2.1.2.", "0.12.12."], pots: ["........", ".......1", "...1...."] },
+  { lead: "panfloete", key: 67, counterVoice: "akkordeon", strum: ["..xx..x.", "0.x..xx.", "..x..x.x"], pots: ["...1...1", ".1.1....", "...1.1.1"] },
+  { lead: "drehorgel", key: 65, counterVoice: "miau", strum: ["..x...x.", "..x..xx.", ".xx...x."], pots: ["......11", "...1..1.", ".1....11"] },
+  { lead: "kalimba", key: 64, counterVoice: "akkordeon", strum: ["0.12.1.2", "0..1.2.1", "0.2..12."], pots: ["...1.1..", ".1.1...1", "...11..."] },
+  { lead: "toypiano", key: 60, up: 12, counterVoice: "miau", strum: ["..x...x.", "0.1.2.x.", "0.x.2.1."], pots: [".......1", "...1....", "........"] },
+  { lead: "steeldrum", key: 67, counterVoice: "akkordeon", strum: ["..xx.xx.", ".x.x.xx.", "..x.xxx."], pots: ["...1..11", ".1.1.1.1", "...11.1."] },
 ];
-// The five recipes of a world differ in key, road and strumming.
-const keyShift = [0, 2, -1, 3, 1];
-const concertStyles = [4, 5, 2, 8, 7, 9];
-const menuBeat = 0.6;
+// Each mode has its own instrument and song. Where the recipe changes from round
+// to round, so do key and harmony, while the sound of the mode remains.
+const modeSongs = {
+  path: { row: 0, lead: "banjo", key: 67, counterVoice: "akkordeon", strum: ["..x...x.", "..x..xx."], pots: ["...1.1.1", ".1...1.1"] },
+  night: { row: 1, lead: "melodika", key: 65, counterVoice: "miau", strum: [".x.x.x.x", ".xx..xx."], pots: ["...1..1.", ".1.1..1."] },
+  day: { row: 2, lead: "pfeife", key: 60, up: 12, counterVoice: "akkordeon", strum: ["0.x.2.x.", "0.x.1.xx"], pots: [".......1", ".....1.1"] },
+  twins: { row: 3, key: 64, counterVoice: "miau", strum: ["0.x.2.xx"], pots: ["...1.1.."] },
+  wax: { row: 4, lead: "klingel", key: 62, up: 12, counterVoice: "akkordeon", strum: ["0.1.2.1.", "0.12.12."], pots: ["........", ".......1"] },
+  answer: { row: 5, lead: "marimba", key: 67, fixed: true, quiet: 0.55, road: "C C F F G G C C", counterVoice: "akkordeon", strum: ["....x..."], pots: ["........"] },
+  plate: { row: 6, lead: "drehorgel", key: 66, fixed: true, counterVoice: "miau", strum: ["..xx..xx"], pots: ["11....11"] },
+  shadow: { row: 7, lead: "katze", key: 65, fixed: true, counterVoice: "akkordeon", strum: ["0.2.1.x."], pots: ["...1..1."] },
+};
+const scenes = {
+  titel: { row: 8, column: 7, lead: "spieluhr", key: 60, up: 12, road: "C A F G C A F G", counterVoice: "akkordeon", strum: ["0.x.2.x."], own: true },
+  modi: { row: 8, column: 6, lead: "banjo", key: 65, beat: 0.54, counterVoice: "akkordeon", strum: ["..x..xx."] },
+};
 // One eighth-note per entry, in semitones above the key.
 const menuTune = [
   "0 . 4 . 7 . 4 .", "9 . 7 . 4 . . .", "5 . 9 . 12 . 9 .", "7 . . . 2 4 5 .",
   "4 . 7 . 12 . 7 .", "9 . 12 . 9 . 4 .", "5 4 5 . 9 . 5 .", "7 . 5 . 2 . . .",
-].join(" ").split(" ");
+].join(" ").split(" ").map((n) => (n === "." ? null : Number(n)));
 
-// Fetch the bank during the film, before the first user gesture.
-async function readSound(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("Audio " + response.status);
-  return response.arrayBuffer();
-}
-const canFetch = typeof window !== "undefined" && typeof fetch === "function";
-const firstBank = canFetch ? readSound(bakery).catch(() => null) : null;
+const repertoire = {
+  banks: [bakery], bank: bakery, instruments,
+  harmony, songbook, worlds, modes: modeSongs, scenes, menuBeat: 0.6,
+  // The five recipes of a world differ in key as well as in harmony.
+  keyShift: [0, 2, -1, 3, 1],
+  concert: [3, 4, 1, 7, 6, 8],
+  leadShift: 0,
+  caller: ["marimba", 67],
+  held: "floete",
+  drums: { low: ["bumm", 0.85, 0.66], clap: ["klatsch", 0.46], click: ["holz", 0.4, 0.26, 0.6], air: ["schelle", 0.12] },
+};
 
-class Orchestra {
+class Orchestra extends Klangwerk {
   constructor() {
-    const c = (this.c = new AudioContext({ latencyHint: "interactive" }));
-    const limiter = c.createDynamicsCompressor();
-    limiter.threshold.value = -6;
-    limiter.knee.value = 4;
-    limiter.ratio.value = 8;
-    limiter.attack.value = 0.002;
-    limiter.release.value = 0.06;
-    limiter.connect(c.destination);
-    this.direct = this.gain(limiter);
-    this.music = this.gain(limiter);
-    this.fx = this.gain(limiter);
-    this.shade = c.createBiquadFilter();
-    this.shade.connect(this.music);
-    this.buffers = new Map();
-    this.pending = new Map();
-    this.index = -1;
-    this.load(bakery, firstBank);
-    this.timer = setInterval(() => this.schedule(), 24);
+    super(repertoire);
   }
 
-  gain(to) {
-    const g = this.c.createGain();
-    g.connect(to);
-    return g;
+  // One key for the whole concert, in each instrument's own register.
+  concertKey(style) {
+    return style.up ? 60 : 72;
   }
-
-  volume(m, f, backing = 0.6) {
-    this.direct.gain.setTargetAtTime(m, this.c.currentTime, 0.025);
-    this.music.gain.setTargetAtTime(m * backing, this.c.currentTime, 0.025);
-    this.fx.gain.setTargetAtTime(f, this.c.currentTime, 0.025);
+  // Both recipes share the key of the song.
+  sharedKey(key) {
+    return key;
   }
-
-  load(file, preload) {
-    if (this.buffers.has(file) || this.pending.has(file)) return;
-    const job = (async () => {
-      const bytes = (await preload) || (await readSound(file));
-      this.buffers.set(file, await this.c.decodeAudioData(bytes));
-    })();
-    this.pending.set(file, job);
-    job.catch(() => console.warn("Zuckerzauber: Audio konnte nicht geladen werden."))
-      .finally(() => this.pending.delete(file));
+  sunCue(lane, at, beat) {
+    this.lead(lane, this.bus, at, 0.3, beat);
+    this.note("triangel", this.bus, at, 96, 0.12, (lane - 1) * 0.35);
   }
-
-  // A slow download may join on a future beat. Never replay a missed cue late.
-  sample(file, bus, time, clip) {
-    const buffer = this.buffers.get(file);
-    if (!buffer) {
-      this.pending.get(file)?.then(() => {
-        if (time >= this.c.currentTime && (bus === this.bus || bus === this.backing))
-          this.sample(file, bus, time, clip);
-      }, () => {});
-      return;
-    }
-    const { offset, length, volume, pan = 0, rate = 1, loop, attack = 0, release = 0 } = clip;
-    const source = this.c.createBufferSource();
-    source.buffer = buffer;
-    source.playbackRate.value = rate;
-    const gain = this.gain(bus);
-    if (attack) {
-      gain.gain.setValueAtTime(0, time);
-      gain.gain.linearRampToValueAtTime(volume, time + attack);
-    } else gain.gain.setValueAtTime(volume, time);
-    if (pan) {
-      const stereo = this.c.createStereoPanner();
-      stereo.pan.value = pan;
-      stereo.connect(gain);
-      source.connect(stereo);
-    } else source.connect(gain);
-    if (release) gain.gain.setTargetAtTime(0, time + length, release / 4);
-    if (loop) {
-      source.loop = true;
-      [source.loopStart, source.loopEnd] = loop;
-      source.start(time, offset);
-      source.stop(time + length + release * 1.5);
-    } else {
-      source.start(time, offset, clip.span);
-      if (release) source.stop(time + length + release * 1.5);
-    }
-    source.onended = () => gain.disconnect();
+  shadowCue(s, lane, at, tone) {
+    this.note("miau", this.backing, at, tone, 0.34, (lane - 1) * 0.5, this.beat * 0.8, 0.02, 0.1);
   }
-
-  // Length in real seconds. Without one, a struck voice rings out by itself.
-  note(name, bus, time, midi, volume, pan = 0, length = 0, attack = 0, release = 0) {
-    const zones = instruments[name];
-    const zone = zones.reduce((a, b) => (Math.abs(b[0] - midi) < Math.abs(a[0] - midi) ? b : a));
-    const rate = midi ? 2 ** ((midi - zone[0]) / 12) : 1;
-    const loop = zone.length > 3 ? [zone[3], zone[4]] : null;
-    this.sample(bakery, bus, time, {
-      name, midi, volume, pan, rate, loop, attack,
-      offset: loop ? loop[0] : zone[1],
-      span: zone[2],
-      length: length || zone[2] / rate,
-      release: length ? release || 0.08 : 0,
-    });
+  thawCue(lane, at) {
+    this.note("triangel", this.bus, at, 96, 0.34, (lane - 1) * 0.35);
   }
 
   // Short synthetic sounds for buttons and small mishaps.
@@ -198,12 +145,12 @@ class Orchestra {
       concert = ["mass", "answer"].includes(this.chart?.kind),
       sparkle = (extra, volume, delay = 0, l = lane) => {
         const s = this.style(beat);
-        this.note("glockenspiel", this.fx, t + delay, s.key + 24 + s.chord[1][l] + extra, volume, (l - 1) * 0.4);
+        this.note("glockenspiel", this.fx, t + delay, s.key + (s.up ? 24 : 12) + s.chord[1][l] + extra, volume, (l - 1) * 0.4);
       };
     const run = (count, volume) => {
       const s = this.style(0);
       [0, 4, 7, 12, 16, 19].slice(0, count).forEach((n, i) =>
-        this.note("glockenspiel", this.fx, t + i * 0.085, s.key + 12 + n, volume));
+        this.note("glockenspiel", this.fx, t + i * 0.085, s.key + (s.up ? 12 : 0) + n, volume));
     };
     // In a concert or a singing round the player's own notes are the melody.
     if (concert && !["start", "win", "loss", "hurt", "tap"].includes(type)) return;
@@ -224,97 +171,30 @@ class Orchestra {
     else this.note("schelle", this.fx, t, 0, 0.22);
   }
 
-  // Fixed call-and-response pitches: root, fifth and octave cannot be confused.
-  voice(lane, bus, time, volume) {
-    this.note("marimba", bus, time, 67 + [0, 7, 12][lane], volume, (lane - 1) * 0.5);
-  }
-
-  // The lane's note in the current chord.
-  lead(lane, bus, time, volume, beat, extra = 0) {
-    const s = this.style(beat);
-    this.note(s.lead, bus, time, s.key + s.up + s.chord[1][lane] + extra, volume, (lane - 1) * 0.35);
-  }
-
-  play(index, beat, chart = null) {
-    const now = this.c.currentTime;
-    for (const old of [this.bus, this.backing]) {
-      if (!old) continue;
-      old.gain.setTargetAtTime(0, now, 0.03);
-      setTimeout(() => old.disconnect(), 300);
-    }
-    this.bus = this.gain(this.direct);
-    this.backing = this.gain(this.shade);
-    this.shade.frequency.cancelScheduledValues(now);
-    this.shade.frequency.setValueAtTime(Math.min(18000, this.c.sampleRate / 2), now);
-    this.chart = chart;
-    this.index = index;
-    this.start = now + 0.09;
-    this.beat = beat;
-    this.step = 0;
-    this.sung = new Set();
-    this.load(bakery);
-    this.schedule();
-  }
-
-  // Style, key and chord at a beat. The first four beats are the count-in.
-  style(beat) {
-    const d = this.chart;
-    let id = d ? 1 + Math.floor(d.level / 5) : 0,
-      variant = d ? d.level % 5 : 0,
-      key = null;
-    if (d?.kind === "mass") {
-      const part = movements.findIndex((m) => beat < m[2] * 8);
-      id = concertStyles[part] ?? 9;
-      variant = Math.max(0, part) % 3;
-      // One key for the whole concert, in each instrument's own register.
-      key = styles[id].up ? 60 : 72;
-    } else if (d?.foes) {
-      const recipe = d.plan.pair[d.twinSide(Math.floor(beat * 2 + 1e-6))];
-      id = 1 + Math.floor(recipe / 5);
-      variant = recipe % 5;
-      // Both recipes share one key, each in its instrument's own register.
-      const shift = (styles[1 + Math.floor(d.plan.pair[0] / 5)].key - styles[id].key + 120) % 12;
-      key = styles[id].key + (shift > 6 ? shift - 12 : shift);
-    }
-    const s = styles[id],
-      road = s.roads[variant % s.roads.length].split(" ");
-    const bar = Math.floor((beat - (d ? 4 : 0) + 1e-6) / 4);
-    return {
-      ...s,
-      variant,
-      key: key ?? s.key + (d ? keyShift[variant] : 0),
-      chord: harmony[bar < 0 ? "C" : road[bar % road.length]],
-    };
-  }
-
   // Hopping bass, ukulele, accordion and small drums.
   accompaniment(step, t) {
     const d = this.chart,
       b = this.beat,
-      beat = step / 2,
-      s = this.style(beat),
+      s = this.style(step / 2),
       [bass, , chord] = s.chord,
       out = this.backing,
+      soft = s.quiet || 1,
       i = step % 8;
     // Bass and strings share one register in every key.
-    const home = 60 + ((s.key % 12) + 12) % 12 - (s.key % 12 > 7 ? 12 : 0);
+    const home = 58 + ((s.key + 2) % 12);
     const side = d?.foes?.every(Boolean) ? (d.twinSide(step) ? 0.35 : -0.35) : 0;
-    if (i % 4 === 0) this.note("bass", out, t, home - 24 + bass + (i ? (bass > 0 ? -5 : 7) : 0), i ? 0.62 : 0.8);
-    const strum = s.strum[s.variant % s.strum.length][i];
+    if (i % 4 === 0)
+      this.note("bass", out, t, home - 24 + bass + (i ? (bass > 0 ? -5 : 7) : 0), (i ? 0.62 : 0.8) * soft);
+    const strum = s.strum ? s.strum[s.variant % s.strum.length][i] : ".";
     if (strum === "x")
-      chord.forEach((n, j) => this.note("ukulele", out, t + j * 0.006, home + n, 0.32, side || 0.3));
-    else if (strum !== ".") this.note("ukulele", out, t, home + chord[+strum], 0.5, side || 0.3);
+      chord.forEach((n, j) => this.note("ukulele", out, t + j * 0.006, home + n, 0.32 * soft, side || 0.3));
+    else if (strum !== ".") this.note("ukulele", out, t, home + chord[+strum], 0.5 * soft, side || 0.3);
     if (i === 0)
-      chord.forEach((n, j) => this.note("akkordeon", out, t, home + n, 0.13, side || (j - 1) * 0.4, b * 3.7, 0.04, 0.3));
-    if (!d) {
-      const n = menuTune[step % 64];
-      if (n !== ".") this.note(s.lead, out, t, s.key + s.up + Number(n), 0.62);
-      if (i % 2 === 0) this.note(i % 4 ? "klatsch" : "bumm", out, t, 0, i % 4 ? 0.16 : 0.45);
-      else this.note("schelle", out, t, 0, 0.09);
-      return;
-    }
-    if (beat < 4) return;
-    if (s.pots[i] !== ".") this.note("topf", out, t, 0, 0.3, -0.3);
+      chord.forEach((n, j) => this.note("akkordeon", out, t, home + n, 0.11 * soft, side || (j - 1) * 0.4, b * 3.7, 0.04, 0.3));
+    this.counterMelody(s, d ? step : step + 8, t, s.counterVoice, home, 0.26 * soft, -side || -0.3);
+    if (!d) return this.menuSong(s, step, t);
+    if (step < 8 || s.quiet) return;
+    if (s.pots[s.variant % s.pots.length][i] !== ".") this.note("topf", out, t, 0, 0.3, -0.3);
     if (step % 32 === 8) this.note("triangel", out, t, 96, 0.22, 0.4);
     // Sugar rush: pots from twenty hits on, a cat choir from thirty.
     if (d.combo >= 20 && [3, 6, 7].includes(i)) this.note("topf", out, t, 0, 0.34, 0.35);
@@ -322,66 +202,12 @@ class Orchestra {
       for (const n of [chord[1], chord[2]]) this.note("miau", out, t, home + 12 + n, 0.16, n % 2 ? 0.5 : -0.5, b * 3.6, 0.08, 0.4);
   }
 
-  // Boom on one and three, clap on two and four, a wood block on every beat.
-  // This pattern is identical in every recipe and never drops out.
-  pulse(step, t) {
-    const i = step % 8;
-    if (step % 2) return this.note("schelle", this.bus, t, 0, 0.12);
-    if (i % 4 === 0) this.note("bumm", this.bus, t, 0, i ? 0.66 : 0.85);
-    else this.note("klatsch", this.bus, t, 0, 0.46);
-    this.note("holz", this.bus, t, 0, step < 8 ? 0.6 : i ? 0.26 : 0.4);
-  }
-
-  // One playable note: its pitch names the lane, its length the hold.
-  cue(n, at, beat) {
-    const d = this.chart;
-    if (d.kind === "mass") return this.lead(n.lane, this.bus, at, 0.5, beat);
-    if (n.sun) {
-      this.lead(n.lane, this.bus, at, 0.3, beat);
-      return this.note("triangel", this.bus, at, 96, 0.12, (n.lane - 1) * 0.35);
-    }
-    this.lead(n.lane, this.bus, at, n.gold ? 0.78 : 0.68, beat);
-    if (n.gold) this.lead(n.lane, this.bus, at, 0.24, beat, 12);
-    const s = this.style(beat),
-      tone = s.key + s.up + s.chord[1][n.lane];
-    if (d.kind === "shadow") this.note("miau", this.backing, at, tone, 0.34, (n.lane - 1) * 0.5, this.beat * 0.8, 0.02, 0.1);
-    if (n.hold) {
-      const length = ((n.end - n.time) * this.beat) / d.beat;
-      this.note("floete", this.bus, at, tone, 0.3, (n.lane - 1) * 0.35, length, 0.02, 0.05);
-      // A crystal has to be released on the beat, so its end is audible too.
-      if (n.ice) this.note("triangel", this.bus, at + length, 96, 0.34, (n.lane - 1) * 0.35);
-    }
-  }
-
-  answer(step, t) {
-    if (step % 2) return;
-    const frame = this.chart.answerAt(step * this.chart.beat / 2);
-    this.note("holz", this.bus, t, 0, 0.4);
-    if (frame.phase === "call") this.voice(frame.lane, this.bus, t, 0.85);
-    else if (frame.phase === "ready") this.note("klatsch", this.bus, t, 0, 0.6);
-    else if (frame.phase === "reply") this.note("bumm", this.bus, t, 0, 0.6);
-  }
-
-  schedule() {
-    if (this.locked || this.index < 0 || this.c.state === "suspended" || this.chart?.done) return;
-    const now = this.c.currentTime, b = this.beat, d = this.chart;
-    this.step = Math.max(this.step, Math.ceil(((now - this.start - 0.04) * 2) / b));
-    while (this.start + this.step * b * 0.5 < now + 0.17) {
-      const s = this.step++, t = this.start + s * b * 0.5;
-      if (d?.kind === "answer") {
-        this.answer(s, t);
-        continue;
-      }
-      this.accompaniment(s, t);
-      // The concert pauses for eight bars. Four beats count you back in.
-      if (!d || (d.kind === "mass" && s >= 80 * 16 && s < 88 * 16 - 8)) continue;
-      this.pulse(s, t);
-      for (const n of d.notes) {
-        if (n.time / d.beat > s / 2 + 0.2) break;
-        if (n.state || n.phantom || this.sung.has(n) || n.time / d.beat < s / 2 - 0.2) continue;
-        this.sung.add(n);
-        this.cue(n, this.start + (n.time * b) / d.beat, s / 2);
-      }
-    }
+  menuSong(s, step, t) {
+    const out = this.backing,
+      i = step % 8,
+      tone = (s.own ? menuTune : s.tune)[step % 64];
+    if (tone != null) this.note(s.lead, out, t, s.key + (s.up || 0) + tone, 0.6);
+    if (i % 2 === 0) this.note(i % 4 ? "klatsch" : "bumm", out, t, 0, i % 4 ? 0.16 : 0.45);
+    else this.note("schelle", out, t, 0, 0.09);
   }
 }

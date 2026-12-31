@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { quellen } from "./spielquellen.mjs";
 const {
   noteAt,
   RiteDuel,
@@ -22,7 +22,7 @@ const {
   offerList,
 } = runInNewContext(
   ["duel", "ritual"]
-    .map((name) => readFileSync(new URL("../public/totenglocke/" + name + ".js", import.meta.url), "utf8"))
+    .map(quellen("totenglocke"))
     .join("\n;") +
     "\n;({noteAt,RiteDuel,dayStamp,dailyOrder,itinerary,arms,hexes,runGift,healRun,freshRun,chants,pairings,answers,shadowPhrases,keepers,massScore,offerList})",
 );
@@ -255,4 +255,23 @@ test("An answer run remembers the round in which it ended", () => {
   d.press((n.lane + 1) % 3, n.time);
   assert(d.done && !d.win);
   assert.equal(d.lastRound, 2);
+});
+
+test("The scythe feeds the candle and the shadow blade strikes twice in a low light", () => {
+  const bout = (weapon) => new RiteDuel({ kind: "wax", level: 0, mode: 1, life: 500, bpm: 100, weapon, wax: 0.3 }, () => {});
+  const feed = (weapon) => {
+    const d = bout(weapon);
+    d.perfect = 8;
+    d.strike(noteAt(0, 0), true, 1, false);
+    return d.wax;
+  };
+  assert(Math.abs(feed(3) - feed(0) - 0.12) < 1e-9);
+  const damage = (weapon, wax) => {
+    const d = bout(weapon);
+    d.wax = wax;
+    return d.strike(noteAt(0, 0), false, 2, false);
+  };
+  assert.equal(damage(5, 0.3), 4);
+  assert.equal(damage(5, 0.6), 2);
+  assert.equal(damage(0, 0.3), 2);
 });

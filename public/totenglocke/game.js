@@ -352,30 +352,6 @@ let view = "",
   waiting = 0,
   practice = false,
   bag = [];
-const down = new Map();
-// Manual calibration replaces device latency. Subtract both the chosen
-// latency and input queue time in real seconds, before the tempo conversion.
-function outputDelay(m, now) {
-  if (prefs.offset) return prefs.offset / 1000;
-  if (m.measuredBus !== m.bus) {
-    const c = m.c,
-      out = c.getOutputTimestamp?.(),
-      age = now - out?.performanceTime;
-    const lag = c.currentTime - out?.contextTime - age / 1000;
-    if (out?.contextTime > 0 && age >= -10 && age <= 100 && lag >= 0 && lag <= 0.4) {
-      m.measuredBus = m.bus;
-      m.lag = lag;
-    } else return c.outputLatency > 0 && c.outputLatency <= 0.4 ? c.outputLatency : 0;
-  }
-  return m.lag || 0;
-}
-const inputQueueMs = 150;
-function time(stamp) {
-  if (casting) return casting.t;
-  const now = performance.now(),
-    queued = stamp > 0 ? Math.max(0, Math.min(inputQueueMs, now - stamp)) * 0.001 : 0;
-  return ((music.c.currentTime - outputDelay(music, now) - queued - music.start) * duel.beat) / music.beat;
-}
 const btn = (a, t, c = "") =>
   '<button data-action="' + a + '" class="' + c + '">' + (c === "primary" ? frame : "") + t + "</button>";
 const main = (a, t) => btn(a, t, "primary"),
@@ -384,7 +360,7 @@ const eyebrow = (t) => '<div class="eyebrow">' + t + "</div>";
 function audio() {
   if (!music) {
     music = new Cathedral();
-    music.play(0, 0.5);
+    music.enter("titel");
   }
   music.volume(prefs.music / 100, prefs.fx / 100, prefs.backing / 100);
   if (music.c.state !== "running") music.c.resume();
@@ -457,7 +433,7 @@ const assets = {
 function home() {
   resetTrial();
   lesson = null;
-  if (music && music.index !== 0) music.play(0, 0.5);
+  if (music) music.enter("titel");
   const p = progress();
   level = chapterStart() + Math.min(p.step, 4);
   practice = false;
@@ -651,6 +627,7 @@ function book() {
   );
 }
 function story() {
+  if (music) music.enter("welt" + Math.floor(level / 5));
   const b = keepers[level];
   if (lesson)
     return show(
@@ -797,7 +774,7 @@ function rank() {
   return !d.failed && d.perfect >= d.hits * 0.8 ? "S" : d.failed <= 1 ? "A" : d.failed <= 3 ? "B" : "C";
 }
 function result() {
-  music.play(0, 0.5);
+  music.enter("welt" + Math.floor(level / 5));
   const d = duel;
   if (lesson)
     return show(
@@ -1037,24 +1014,6 @@ menu.oninput = (e) => {
 menu.onchange = (e) => {
   if (e.target.id === "fx") music.effect("perfect");
 };
-function press(l, id, stamp) {
-  if (view !== "fight" || duel.done || down.has(id)) return;
-  if (casting) return chantTap(l);
-  // A second finger on the same seal must not release the first finger’s hold.
-  const at = time(stamp),
-    held = duel.held.get(l);
-  if (held && !held.rebind && (held.ice || at < held.end)) return;
-  if (duel.kind !== "answer" && duel.kind !== "mass") music.effect("cut", l);
-  duel.press(l, at);
-  // Only the pointer that started this particular hold can finish it.
-  down.set(id, duel.held.get(l));
-}
-function release(id, stamp) {
-  const held = down.get(id);
-  down.delete(id);
-  if (!held || view !== "fight" || duel.done || duel.held.get(held.lane) !== held) return;
-  duel.release(held.lane, time(stamp));
-}
 byId("pause").onclick = pause;
 byId("lanes").onpointerdown = (e) => {
   if (e.button !== 0) return;
@@ -1065,13 +1024,7 @@ byId("lanes").onpointerdown = (e) => {
   press(l, e.pointerId, e.timeStamp);
 };
 window.onpointerup = (e) => release(e.pointerId, e.timeStamp);
-window.onpointercancel = (e) => {
-  // A cancelled gesture carries no intentional release time. Pause a hold
-  // so the player can finish it using the regular resume controls.
-  const held = down.get(e.pointerId);
-  down.delete(e.pointerId);
-  if (view === "fight" && held && duel.held.get(held.lane) === held) pause();
-};
+window.onpointercancel = (e) => release(e.pointerId, e.timeStamp, true);
 const keys = { KeyA: 0, KeyS: 1, KeyD: 2, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 1, ArrowRight: 2 };
 window.onkeydown = (e) => {
   if (e.repeat) return;

@@ -1,9 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-const src = (file) =>
-  readFileSync(new URL("../public/zuckerzauber/" + file + ".js", import.meta.url), "utf8");
+import { quellen } from "./spielquellen.mjs";
+const src = quellen("zuckerzauber");
 const { Duel, RiteDuel, drawBag, noteAt } = runInNewContext(
   src("duel") + "\n" + src("ritual") + "\n;({Duel,RiteDuel,drawBag,noteAt})",
 );
@@ -115,7 +114,7 @@ test("Answer display, scheduled call and response notes share each beat and rule
 });
 
 test("Audio position uses event time, output delay and the slow spell exactly once", () => {
-  const g = src("game"),
+  const g = src("input"),
     c = { currentTime: 10, getOutputTimestamp: () => ({ contextTime: 9.9, performanceTime: 980 }) };
   const scope = {
     prefs: { offset: 0 },
@@ -125,7 +124,7 @@ test("Audio position uses event time, output delay and the slow spell exactly on
     casting: null,
   };
   const read = runInNewContext(
-    g.slice(g.indexOf("function outputDelay"), g.indexOf("function audio()")) + "\n;time",
+    g + "\n;time",
     scope,
   );
   assert(Math.abs(read(960) - 0.94) < 1e-6);

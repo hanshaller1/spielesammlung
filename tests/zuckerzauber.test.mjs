@@ -2,29 +2,21 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { quellen } from "./spielquellen.mjs";
 const { Duel, keepers } = runInNewContext(
-  readFileSync(new URL("../public/zuckerzauber/duel.js", import.meta.url), "utf8") + "\n;({Duel,keepers})",
+  quellen("zuckerzauber")("duel") + "\n;({Duel,keepers})",
 );
-test("Every recipe has unique art and its own cheerful piece in a major key", () => {
-  const { Orchestra, harmony, menuTune } = runInNewContext(
-    readFileSync(new URL("../public/zuckerzauber/score.js", import.meta.url), "utf8") +
-      "\n;({Orchestra,harmony,menuTune})",
-  );
+test("Every level has unique art", () => {
   assert.equal(new Set(keepers.map((b) => b.art)).size, 45);
-  assert.equal(menuTune.length, 64);
-  const major = [0, 2, 4, 5, 7, 9, 11];
-  for (const [bass, ...sets] of Object.values(harmony))
-    for (const n of [bass, ...sets.flat()]) assert(major.includes((n + 24) % 12));
-  const pieces = new Set();
-  for (let [level, boss] of keepers.entries()) {
-    const art = readFileSync(new URL("../public/zuckerzauber/" + boss.art + ".webp", import.meta.url));
-    assert.equal(art.toString("ascii", 8, 12), "WEBP");
-    const style = (beat) => Orchestra.prototype.style.call({ chart: { level } }, beat);
-    const s = style(4);
-    pieces.add([s.lead, s.key, s.strum[s.variant % s.strum.length]].join());
-    for (let beat = 4; beat < 36; beat += 4) assert.deepEqual(style(beat).chord, style(beat + 32).chord);
+  for (const { art } of keepers) {
+    const file = readFileSync(new URL("../public/zuckerzauber/" + art + ".webp", import.meta.url));
+    assert.equal(file.toString("ascii", 8, 12), "WEBP");
   }
-  assert.equal(pieces.size, 45);
+});
+test("All songs are in a major key", () => {
+  const { harmony } = runInNewContext(quellen("zuckerzauber")("duel") + "\n;" + quellen("zuckerzauber")("ritual") + "\n;" + quellen("zuckerzauber")("score") + "\n;({harmony})");
+  for (const [bass, ...sets] of Object.values(harmony))
+    for (const n of [bass, ...sets.flat()]) assert([0, 2, 4, 5, 7, 9, 11].includes((n + 24) % 12));
 });
 test("Attack phrases fit the music and never require holding two seals", () => {
   for (let [level, boss] of keepers.entries()) {

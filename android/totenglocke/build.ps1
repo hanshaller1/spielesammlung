@@ -10,7 +10,9 @@ $work = "$repo/work/totenglocke"
 $out = "$repo/outputs/totenglocke"
 $build = "$work/build-$([guid]::NewGuid().ToString('N'))"
 $apk = "$out/Totenglocke-debug.apk"
-New-Item -ItemType Directory -Force -Path "$build/res/drawable-nodpi","$build/classes","$build/dex",$out | Out-Null
+New-Item -ItemType Directory -Force -Path "$build/res/drawable-nodpi","$build/classes","$build/dex","$build/shared/taktwerk",$out | Out-Null
+# The rules, menus and sound engine shared by both rhythm games.
+Copy-Item "$repo/public/taktwerk/*.js" "$build/shared/taktwerk"
 
 function Invoke-BuildTool([string]$Program) {
     & $Program @args
@@ -20,7 +22,7 @@ Push-Location $repo
 try {
     Invoke-BuildTool node -e "require('sharp')(process.argv[1]).resize(432,432).png().toFile(process.argv[2])" "$assets/zeichen.svg" "$build/res/drawable-nodpi/zeichen.png"
     Invoke-BuildTool "$tools/aapt2.exe" compile --dir "$build/res" -o "$build/res.zip"
-    Invoke-BuildTool "$tools/aapt2.exe" link -I $platform --manifest "$PSScriptRoot/AndroidManifest.xml" -A $assets -o "$build/base.apk" "$build/res.zip"
+    Invoke-BuildTool "$tools/aapt2.exe" link -I $platform --manifest "$PSScriptRoot/AndroidManifest.xml" -A $assets -A "$build/shared" -o "$build/base.apk" "$build/res.zip"
     Invoke-BuildTool javac -parameters -encoding UTF-8 --release 8 -classpath $platform -d "$build/classes" "$PSScriptRoot/BellActivity.java"
     Invoke-BuildTool jar cf "$build/code.jar" -C "$build/classes" .
     Invoke-BuildTool "$tools/d8.bat" --min-api 28 --lib $platform --output "$build/dex" "$build/code.jar"
