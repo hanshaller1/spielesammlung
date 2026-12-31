@@ -9,6 +9,18 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.60",
+    title: "Totenglocke und Zuckerzauber – Atem",
+    date: "31. Dezember 2026",
+    changes: [
+      "Die Totenmesse und das Backkonzert haben im Abschnitt „Atem“ jetzt ruhige, einzelne Töne. Vorher kamen dort 40 Sekunden lang keine.",
+    ],
+    commits: [
+      { id: "06f0a34", description: "Ruhige Töne statt 40 Sekunden Stille" },
+      { id: "6a5e138", description: "Android-Versionen 1.3.12 und 1.1.3" },
+    ],
+  },
+  {
     version: "0.4.59",
     title: "Totenglocke und Zuckerzauber – Alles geprüft",
     date: "31. Dezember 2026",
