@@ -304,8 +304,17 @@ class RiteDuel extends Duel {
   // time slot. Whoever starts at once, a beat late or at their own pace plays the
   // same pattern. Staying on the beat still earns the marks for perfect hits.
   press(lane, t) {
-    if (this.kind !== "answer") return super.press(lane, t);
     this.update(t);
+    if (this.kind !== "answer") {
+      // A tap that belongs to a note the ward has just reflected is spent. It
+      // must not start or hit the next note of the same lane ahead of time.
+      const gone = this.reflected;
+      if (!this.done && gone?.lane === lane && t - gone.time <= this.window) {
+        const next = this.notes.find((n) => !n.state && !n.phantom && n.lane === lane);
+        if (!next || next.time - t > Math.abs(t - gone.time)) return;
+      }
+      return super.press(lane, t);
+    }
     const n = this.notes.find((n) => !n.state);
     if (this.done || !n) return;
     const c = this.calls[n.round];
@@ -358,7 +367,7 @@ class RiteDuel extends Duel {
         if (!n.state && !n.phantom && !n.sun && n.time <= t && this.ward > 0) {
           n.state = 2;
           // A tap for this reflected note must not count against the next one.
-          this.lastExpired = n;
+          this.lastExpired = this.reflected = n;
           this.ward--;
           this.deal(4, n.lane);
           this.emit("reflected", n);

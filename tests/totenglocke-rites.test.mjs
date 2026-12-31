@@ -314,3 +314,27 @@ test("Tapping along with a call is ignored, wrong tones and unfinished replies c
   silent.update(999);
   assert(silent.done && !silent.win);
 });
+
+test("A rest never counts as missed, however narrow the window is", () => {
+  // The bow on the hardest level has a window shorter than a rest is shown.
+  const seen = [];
+  const d = new RiteDuel({ kind: "wax", level: 9, mode: 2, weapon: 2, bpm: 110, life: 80 }, (e) => seen.push(e));
+  assert(d.window < 0.12);
+  const rest = d.notes.find((n) => n.phantom);
+  for (const n of d.notes) if (n.time < rest.time) n.state = 2;
+  for (let dt = 0; dt < 0.2; dt += 0.001) d.update(rest.time + dt);
+  assert.deepEqual(seen, ["dodge"]);
+  assert.equal(d.failed, 0);
+});
+
+test("A tap for a reflected note does not use up the next note of its lane", () => {
+  const d = new RiteDuel({ kind: "night", level: 0, mode: 0, wins: 0, life: 500, bpm: 126, items: [1] }, () => {});
+  d.notes = [noteAt(0, 3), noteAt(0, 3.27)];
+  d.ward = 1;
+  d.press(0, 3.02);
+  assert.equal(d.ward, 0);
+  assert.equal(d.notes.find((n) => n.time === 3.27).state, 0);
+  d.press(0, 3.25);
+  assert.equal(d.hits, 1);
+  assert.equal(d.failed, 0);
+});

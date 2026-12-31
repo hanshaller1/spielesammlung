@@ -170,7 +170,7 @@ class Duel {
         this.score += 75;
         this.emit("dodge", n);
       } else if (n.state === 0 && n.sun && deadline > n.time + this.window) n.state = 2;
-      else if (n.state === 0 && deadline > n.time + this.window) {
+      else if (n.state === 0 && !n.phantom && deadline > n.time + this.window) {
         this.lastExpired = n;
         this.miss(n, "late");
       } else if (n.state === 1 && n.ice) {
