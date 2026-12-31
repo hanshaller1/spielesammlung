@@ -134,7 +134,7 @@ const say = {
   shadowProgress: "Wächter besiegt.",
   shadowQuote: "<q>„Du hast mir alles beigebracht. Jeden Schlag. Jeden Ton. Jetzt hör zu.“</q>",
   ofRoute: " von 18 besiegt · ",
-  answerHint: "<p>Runde 1–3 unverändert · 4–6 links und rechts tauschen · 7–9 von hinten nach vorn spielen.</p>",
+  answerHint: "<p>Hör zu und spiele nach. Die Reihenfolge zählt, der Takt gibt Bonuspunkte.</p><p>Runde 1–3 unverändert · 4–6 links und rechts tauschen · 7–9 von hinten nach vorn spielen.</p>",
   plateHint: "<p>Links Doppelschlag · Mitte Trugbild · Rechts Doppelschlag</p>",
   elite: "Elite · +4 Münzen",
   usual: "Wächter · +2 Münzen",

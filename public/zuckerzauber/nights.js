@@ -4,12 +4,16 @@ function drawAnswer(t) {
   const d = duel,
     frame = d.answerAt(t),
     c = d.calls[frame.round];
-  const { phase, slot, pulse, lane } = frame;
+  const { open, pulse, lane } = frame;
+  // It is the player's turn for as long as a tone is missing.
+  const phase =
+      frame.phase === "rest" && open >= 0 ? "reply" : frame.phase === "reply" && open < 0 ? "rest" : frame.phase,
+    slot = phase === "reply" ? open : frame.slot;
   const cue = {
     listen: "Gleich geht’s los",
     call: "Hör zu",
-    ready: "Einen Schlag warten",
-    reply: "Jetzt du!",
+    ready: ["Gleich du!", "Gleich du: Seiten tauschen", "Gleich du: rückwärts"][c.rule],
+    reply: ["Jetzt du!", "Jetzt du: Seiten tauschen", "Jetzt du: rückwärts"][c.rule],
     rest: "Kleine Pause",
   }[phase];
   const rule = ["Genau so", "Links und rechts tauschen", "Von hinten nach vorn"][c.rule];

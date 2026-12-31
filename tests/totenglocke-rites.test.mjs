@@ -275,3 +275,42 @@ test("The scythe feeds the candle and the shadow blade strikes twice in a low li
   assert.equal(damage(5, 0.6), 2);
   assert.equal(damage(0, 0.3), 2);
 });
+
+test("The second voice judges the order of a reply, not its tempo", () => {
+  const tempos = {
+    "at once": (c, j, b) => c.play + (j - 1) * b,
+    "a beat late": (c, j, b) => c.play + (j + 1) * b,
+    faster: (c, j, b) => c.play + j * b * 0.6,
+    slower: (c, j, b) => c.play + j * b * 1.15,
+  };
+  for (const [name, when] of Object.entries(tempos))
+    for (const mode of [0, 1, 2]) {
+      const d = new RiteDuel({ kind: "answer", level: 1, mode, seed: 77, bpm: 85 }, () => {});
+      for (const c of d.calls) c.answer.forEach((lane, j) => d.press(lane, when(c, j, d.beat)));
+      assert(d.win, name);
+      assert.equal(d.failed, 0, name);
+      assert.equal(d.hits, 43, name);
+      assert(d.perfect < 43, name);
+    }
+});
+
+test("Tapping along with a call is ignored, wrong tones and unfinished replies cost one life", () => {
+  const make = () => new RiteDuel({ kind: "answer", level: 1, mode: 1, seed: 77, bpm: 85 }, () => {});
+  const d = make(), [c] = d.calls, hp = d.hp;
+  c.song.forEach((lane, j) => d.press(lane, c.start + j * d.beat));
+  assert.equal(d.hits + d.failed, 0);
+  assert.equal(d.answerAt(c.play).open, 0);
+  d.press((c.answer[0] + 1) % 3, c.play);
+  assert.equal(d.hp, hp - 1);
+  assert.equal(d.answerAt(c.play).open, 1);
+  d.press(c.answer[1], c.play + d.beat);
+  d.press(c.answer[2], c.play + 2 * d.beat);
+  assert.equal(d.hits, 2);
+  assert.equal(d.answerAt(c.play + 2 * d.beat).open, -1);
+  const silent = make();
+  silent.update(silent.calls[0].end + 0.01);
+  assert.equal(silent.hp, hp - 1);
+  assert.equal(silent.failed, 3);
+  silent.update(999);
+  assert(silent.done && !silent.win);
+});

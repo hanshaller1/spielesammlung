@@ -300,8 +300,40 @@ class RiteDuel extends Duel {
       if (this.silence && n.time < this.silence) n.state = 2;
     }
   }
+  // The second voice is a memory test: a reply counts by its order, not by its
+  // time slot. Whoever starts at once, a beat late or at their own pace plays the
+  // same pattern. Staying on the beat still earns the marks for perfect hits.
+  press(lane, t) {
+    if (this.kind !== "answer") return super.press(lane, t);
+    this.update(t);
+    const n = this.notes.find((n) => !n.state);
+    if (this.done || !n) return;
+    const c = this.calls[n.round];
+    // Tapping along with the call is no reply.
+    if (t < c.start + (c.song.length - 0.5) * this.beat) return;
+    if (n.lane !== lane) return this.miss(n, "wrong");
+    const delta = t - n.time;
+    n.delta = Math.max(-this.window, Math.min(this.window, delta));
+    n.perfect = Math.abs(delta) < [0.115, 0.09, 0.07][this.mode];
+    this.hit(n, n.perfect);
+  }
+  // A reply stays open until its round ends. An unfinished one costs one life.
+  expireAnswers(deadline) {
+    for (const [round, c] of this.calls.entries()) {
+      if (this.done || c.end > deadline) return;
+      const [first, ...rest] = this.notes.filter((n) => n.round === round && !n.state);
+      if (!first) continue;
+      for (const n of rest) {
+        n.state = 2;
+        this.failed++;
+        this.answerResult(n, false);
+      }
+      this.miss(first, "late");
+    }
+  }
   update(t, pendingInput = 0) {
     if (this.done) return;
+    if (this.kind === "answer") return this.expireAnswers(t - pendingInput);
     if (this.kind === "wax") {
       // Count-in is free. An accurate run is sustainable even with long pauses.
       const cost = Math.max(0, t - Math.max(this.elapsed, 2 * this.beat)) * 0.0085;
@@ -427,7 +459,7 @@ class RiteDuel extends Duel {
   // One timeline for both the audible call and the on-screen response.
   answerAt(t) {
     const index = this.calls.findIndex((c) => t < c.end - 1e-7);
-    if (index < 0) return { phase: "rest", round: this.calls.length - 1, slot: -1 };
+    if (index < 0) return { phase: "rest", open: -1, round: this.calls.length - 1, slot: -1 };
     const c = this.calls[index],
       pos = (t - c.start) / this.beat;
     const slot = Math.floor(pos + 1e-7),
@@ -442,8 +474,12 @@ class RiteDuel extends Duel {
             : reply < c.answer.length
               ? "reply"
               : "rest";
+    // The next tone to play, or -1 while listening and after a full reply.
+    const given = (c.results || []).length;
+    const open = pos >= c.song.length - 0.5 && given < c.answer.length ? given : -1;
     return {
       phase,
+      open,
       round: index,
       slot: phase === "reply" ? reply : slot,
       lane: phase === "call" ? c.song[slot] : undefined,

@@ -15,13 +15,16 @@ Object.assign(assets, {
 });
 function drawAnswer(t) {
   const d = duel,
-    { phase, round, slot, pulse, lane } = d.answerAt(t),
+    { phase: beat, open, round, slot: heard, pulse, lane } = d.answerAt(t),
     c = d.calls[round];
+  // It is the player's turn for as long as a tone is missing.
+  const phase = beat === "rest" && open >= 0 ? "reply" : beat === "reply" && open < 0 ? "rest" : beat,
+    slot = phase === "reply" ? open : heard;
   const cue = {
     listen: "Gleich geht’s los",
     call: "Höre",
-    ready: "Ein Schlag Pause",
-    reply: "Jetzt du",
+    ready: ["Gleich du", "Gleich du: Seiten tauschen", "Gleich du: rückwärts"][c.rule],
+    reply: ["Jetzt du", "Jetzt du: Seiten tauschen", "Jetzt du: rückwärts"][c.rule],
     rest: "Nachklang",
   }[phase];
   const rule = ["Wie gehört", "Links und rechts tauschen", "Rückwärts spielen"][c.rule];

@@ -134,7 +134,7 @@ const say = {
   shadowProgress: "Rezepte gebacken.",
   shadowQuote: "<q>„Du hast mir alles beigebracht. Jeden Schlag. Jeden Ton. Jetzt hör zu.“</q>",
   ofRoute: " von 18 fertig · ",
-  answerHint: "<p>Hör zu, warte einen Schlag und tippe bei „Jetzt du“. Runde 1–3 genau so, 4–6 links und rechts tauschen, 7–9 von hinten nach vorn.</p>",
+  answerHint: "<p>Hör zu und tippe nach. Die Reihenfolge zählt, der Takt gibt Bonuspunkte. Runde 1–3 genau so, 4–6 links und rechts tauschen, 7–9 von hinten nach vorn.</p>",
   plateHint: "<p>Links Doppelschlag · Mitte Pause · Rechts Doppelschlag</p>",
   elite: "Groß · +4 Münzen",
   usual: "Rezept · +2 Münzen",
