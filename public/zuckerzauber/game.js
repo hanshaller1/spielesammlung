@@ -337,7 +337,7 @@ const eyebrow = (t) => '<div class="eyebrow">' + t + "</div>";
 function audio() {
   if (!music) {
     music = new Orchestra();
-    music.play(0, 0.82);
+    music.play(0, menuBeat);
   }
   music.volume(prefs.music / 100, prefs.fx / 100);
   if (music.c.state !== "running") music.c.resume();
@@ -444,7 +444,7 @@ for (const [key, value] of Object.entries({
 function home() {
   resetTrial();
   lesson = null;
-  if (music && music.index !== 0) music.play(0, 0.82);
+  if (music && music.index !== 0) music.play(0, menuBeat);
   const p = progress();
   level = chapterStart() + Math.min(p.step, 4);
   practice = false;
@@ -677,7 +677,7 @@ function fight() {
     save();
   }
   show("fight", "", duel.boss.art);
-  music.play(level + 1, duel.beat);
+  music.play(level + 1, duel.beat, duel);
   music.effect("start");
   byId("name").textContent = duel.boss.name;
   refresh();
@@ -785,7 +785,7 @@ function rank() {
   return !d.failed && d.perfect >= d.hits * 0.8 ? "S" : d.failed <= 1 ? "A" : d.failed <= 3 ? "B" : "C";
 }
 function result() {
-  music.play(0, 0.82);
+  music.play(0, menuBeat);
   const d = duel;
   if (lesson)
     return show(

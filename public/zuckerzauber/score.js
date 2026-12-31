@@ -1,349 +1,387 @@
 "use strict";
-// Four voices per chord, ordered from bass to the top of the music box.
-const chords = {
-  C: [0, 7, 12, 16],
-  F: [-7, 5, 9, 12],
-  G: [-5, 7, 11, 14],
-  A: [-3, 4, 9, 12],
-  D: [2, 5, 9, 14],
-  E: [4, 7, 11, 16],
+
+// The music is a score. Every note sits on the beat of the current recipe, so
+// the pulse stays exact at each tempo and in slow motion. Drums and claps carry
+// the beat, one bright voice plays exactly the notes children have to hit:
+// left is low, the middle is higher, right is highest.
+const bakery = "backstube.wav";
+
+// Written by scripts/zuckerzauber-klang.py: base note, start, length and, for
+// sustained voices, the two loop points in backstube.wav.
+// <instrumente>
+const instruments = {
+  bumm: [[0, 0.0, 0.42]],
+  topf: [[0, 0.44, 0.32]],
+  klatsch: [[0, 0.78, 0.3]],
+  holz: [[0, 1.1, 0.13]],
+  schelle: [[0, 1.25, 0.22]],
+  triangel: [[96, 1.49, 1.2]],
+  bass: [[40, 2.71, 0.7]],
+  ukulele: [[60, 3.43, 0.6], [69, 4.05, 0.6]],
+  glockenspiel: [[79, 4.67, 1.0], [88, 5.69, 1.0]],
+  marimba: [[67, 6.71, 0.8], [76, 7.53, 0.8]],
+  xylofon: [[79, 8.35, 0.6], [88, 8.97, 0.6]],
+  spieluhr: [[79, 9.59, 1.0], [88, 10.61, 1.0]],
+  panfloete: [[70, 11.63, 0.9], [79, 12.55, 0.9]],
+  drehorgel: [[70, 13.47, 0.8], [79, 14.29, 0.8]],
+  kalimba: [[67, 15.11, 0.9], [76, 16.03, 0.9]],
+  toypiano: [[74, 16.95, 0.9], [83, 17.87, 0.9]],
+  steeldrum: [[70, 18.79, 0.9], [79, 19.71, 0.9]],
+  akkordeon: [[57, 20.63, 1.66, 20.66, 22.26], [67, 22.31, 1.66, 22.34, 23.94]],
+  miau: [[64, 23.99, 1.86, 24.02, 25.82], [74, 25.87, 1.86, 25.9, 27.7]],
+  floete: [[70, 27.75, 1.66, 27.78, 29.38], [79, 29.43, 1.66, 29.46, 31.06]],
 };
-const themes = [
-  // key in MIDI, harmonic route, lead motif, accompaniment, drums
-  [48, "CFCGFAGC", "1.2.3..22.1.2...", "0..1.2.10..1.2.1", "X...o...X...o..."],
-  [50, "CFCGAFGC", "2.3.2.1..12.3...", "0.1.2.1.0.1.2..1", "X.x.o...X..xo..."],
-  [45, "CAFDGFGC", "1..23.2.1..23.1.", "0..1.21.0..1.21.", "X..xo..xX..xo..x"],
-  [53, "CFGCDEGC", "1.1.2.2.32.12...", "0.1.0.2.0.1.0.2.", "X.o.X.o.X.o.X.o."],
-  [51, "CFAGDFGC", "3...2.1.2..13...", "0.1..2..0.1..2..", "X...o.x.X...o..."],
-  [48, "CAEFDFGC", "123.2...321.2...", "0.12..1.0.21..2.", "X..xo.x.X..xo.x."],
-  [55, "CFCGCFGC", "2.3.21..2.1.23..", "0..2..2.0..1..1.", "X..o..o.X..o..o."],
-  [46, "FCGCAFGC", "1.2..31.2..31...", "0.1..12.0.2..21.", "X.x.o..xX.x.o..."],
-  [52, "CAFCDGGC", "3..21...2.3.2...", "0..12..10..21..2", "X...o...X..xo..."],
-  [48, "CEFACGFC", "1.23..2.3.21.2..", "0.12.12.0.21.21.", "X.xo..o.X..xo.o."],
+// </instrumente>
+
+// Bass, the three lanes from low to high, then the strummed chord. Lane notes
+// stay in separate registers, so left never sounds higher than the middle.
+const harmony = {
+  C: [0, [0, 4, 7], [0, 4, 7]],
+  F: [5, [0, 5, 9], [0, 5, 9]],
+  G: [-5, [-1, 2, 7], [-1, 2, 7]],
+  A: [-3, [0, 4, 9], [-3, 0, 4]],
+  D: [2, [-3, 5, 9], [-3, 2, 5]],
+  E: [4, [-1, 4, 7], [-1, 4, 7]],
+};
+// Eight chords of four beats match one round of four patterns. "strum" lists
+// the ukulele's eighths (x for a chord, digits for single strings), "pots" adds
+// small drums between the beats. All roads are in major and lead back home.
+const styles = [
+  { lead: "spieluhr", key: 60, up: 12, roads: ["C A F G C A F G"], strum: ["0.x.2.x."], pots: "........" },
+  { lead: "glockenspiel", key: 60, up: 12, roads: ["C C F C F C G C", "C G C F C A G C"], strum: ["..x...x.", ".xx..xx.", "0.x.2.x."], pots: "......1." },
+  { lead: "marimba", key: 65, up: 0, roads: ["C F C G C F G C", "C A D G C F G C"], strum: ["0.2.1.2.", "0.21.21.", "..x..xx."], pots: "...1..1." },
+  { lead: "xylofon", key: 58, up: 12, roads: ["C G A E F C D G", "C C D G E A D G"], strum: ["..x...x.", "0.x.1.x.", "..xx..x."], pots: ".....1.1" },
+  { lead: "spieluhr", key: 62, up: 12, roads: ["C E F G A E F G", "C A E F C A D G"], strum: ["0.1.2.1.", "0.2.1.2.", "0.12.12."], pots: "........" },
+  { lead: "panfloete", key: 67, up: 0, roads: ["C F G C A F G C", "C D F C A D G C"], strum: ["..xx..x.", "0.x..xx.", "..x..x.x"], pots: "...1...1" },
+  { lead: "drehorgel", key: 65, up: 0, roads: ["C C G G G G C C", "C F C G A D G C"], strum: ["..x...x.", "..x..xx.", ".xx...x."], pots: "......11" },
+  { lead: "kalimba", key: 64, up: 0, roads: ["C D F C C D G C", "C F A G C F G G"], strum: ["0.12.1.2", "0..1.2.1", "0.2..12."], pots: "...1.1.." },
+  { lead: "toypiano", key: 60, up: 12, roads: ["C E A F C E D G", "C F D G E A D G"], strum: ["..x...x.", "0.1.2.x.", "0.x.2.1."], pots: ".......1" },
+  { lead: "steeldrum", key: 67, up: 0, roads: ["C G A F C G F G", "C A F G E F D G"], strum: ["..xx.xx.", ".x.x.xx.", "..x.xxx."], pots: "...1..11" },
 ];
-const roots = [],
-  harmony = [],
-  ostinati = [],
-  tunes = [],
-  drums = [];
-for (let k = 0; k <= 45; k++) {
-  const [key, route, melody, arp, drum] = themes[Math.ceil(k / 5)];
-  const stage = k ? (k - 1) % 5 : 0;
-  roots.push(440 * 2 ** ((key + [0, 2, -2, 5, 0][stage] - 69) / 12));
-  harmony.push([...route].map((c) => chords[c]));
-  const turn = (pattern, n) => pattern.slice(n) + pattern.slice(0, n);
-  tunes.push(
-    turn(melody, [0, 8, 4, 12, 0][stage]).replace(/[123]/g, (n) => (stage === 4 ? 4 - Number(n) : n)),
-  );
-  ostinati.push(stage === 3 ? arp.replace(/[12]/g, (n) => 3 - Number(n)) : arp);
-  drums.push(drum);
+// The five recipes of a world differ in key, road and strumming.
+const keyShift = [0, 2, -1, 3, 1];
+const concertStyles = [4, 5, 2, 8, 7, 9];
+const menuBeat = 0.6;
+// One eighth-note per entry, in semitones above the key.
+const menuTune = [
+  "0 . 4 . 7 . 4 .", "9 . 7 . 4 . . .", "5 . 9 . 12 . 9 .", "7 . . . 2 4 5 .",
+  "4 . 7 . 12 . 7 .", "9 . 12 . 9 . 4 .", "5 4 5 . 9 . 5 .", "7 . 5 . 2 . . .",
+].join(" ").split(" ");
+
+// Fetch the bank during the film, before the first user gesture.
+async function readSound(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Audio " + response.status);
+  return response.arrayBuffer();
 }
-// A second melody for each landscape and a different turnaround for each recipe.
-const responses = [
-  "3..21.2.1.23.2..",
-  "3.21..2...1.2.3.",
-  "21..2..1.32.1...",
-  "3.3.2.1..12..32.",
-  "1...32..1.2..1..",
-  "3..12..3.2.1.2..",
-  "1.2..3..1.32.1..",
-  "32..1..2..3.12..",
-  "1...2.32..1.3...",
-  "3.21.2..12.3..1.",
-];
-const cadences = [
-  "2.1.3...21..1...",
-  "3..2.1..2..31...",
-  "12.32...1.2.1...",
-  "3...1..2.3..2.1.",
-  "1.23.21.3..21...",
-];
-const phrases = tunes.map((a, k) => {
-  const stage = k ? (k - 1) % 5 : 0;
-  const b = responses[Math.ceil(k / 5)],
-    c = cadences[stage];
-  const invert = (line) => line.replace(/[123]/g, (n) => 4 - Number(n));
-  const bridge = stage % 2 ? invert(b) : invert(a);
-  return [
-    a,
-    b,
-    a.slice(0, 8) + c.slice(8),
-    c,
-    bridge,
-    b.slice(0, 8) + a.slice(8),
-    invert(c),
-    b.slice(0, 8) + "3.2.1...",
-  ];
-});
-const voices = [
-  ["sine", 0.009, 2.1, 4.001],
-  ["triangle", 0.006, 1.18, 3.01],
-  ["voice", 0.036, 2.5, 2.997],
-  ["sine", 0.004, 0.92, 4.03],
-  ["bow", 0.024, 2, 2.005],
-];
+const canFetch = typeof window !== "undefined" && typeof fetch === "function";
+const firstBank = canFetch ? readSound(bakery).catch(() => null) : null;
+
 class Orchestra {
   constructor() {
     const c = (this.c = new AudioContext({ latencyHint: "interactive" }));
-    const gain = (to, v) => {
-      let g = c.createGain();
-      g.gain.value = v;
-      g.connect(to);
-      return g;
-    };
-    const comp = c.createDynamicsCompressor();
-    comp.threshold.value = -16;
-    comp.knee.value = 12;
-    comp.ratio.value = 5;
-    comp.attack.value = 0.004;
-    comp.release.value = 0.24;
-    comp.connect(c.destination);
-    this.main = gain(comp, 0.83);
-    this.music = gain(this.main, 0);
-    this.fx = gain(this.main, 0.8);
-    const ir = c.createBuffer(2, Math.floor(c.sampleRate * 1.65), c.sampleRate);
-    let seed = 131,
-      rand = () => (seed = Math.imul(seed, 16807) >>> 0) / 2147483648 - 1;
-    for (let k = 0; k < 2; k++) {
-      let a = ir.getChannelData(k),
-        v = 0;
-      for (let i = 0; i < a.length; i++) {
-        v = 0.58 * v + 0.42 * rand();
-        a[i] = v * Math.exp((-i / a.length) * 5) * Math.min(1, i / 1800);
-      }
-    }
-    let hall = c.createConvolver();
-    hall.buffer = ir;
-    hall.connect(gain(this.main, 0.19));
-    this.music.connect(hall);
-    this.fx.connect(hall);
-    let echo = c.createDelay(1);
-    echo.delayTime.value = 0.386;
-    echo.connect(gain(echo, 0.19));
-    echo.connect(gain(this.main, 0.055));
-    this.music.connect(echo);
-    this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
-    let a = this.noise.getChannelData(0);
-    for (let i = 0; i < a.length; i++) a[i] = rand();
-    this.waves = new Map();
+    const limiter = c.createDynamicsCompressor();
+    limiter.threshold.value = -6;
+    limiter.knee.value = 4;
+    limiter.ratio.value = 8;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.06;
+    limiter.connect(c.destination);
+    this.direct = this.gain(limiter);
+    this.music = this.gain(limiter);
+    this.fx = this.gain(limiter);
+    this.shade = c.createBiquadFilter();
+    this.shade.connect(this.music);
+    this.buffers = new Map();
+    this.pending = new Map();
     this.index = -1;
+    this.load(bakery, firstBank);
     this.timer = setInterval(() => this.schedule(), 24);
   }
-  volume(m, f) {
-    this.music.gain.setTargetAtTime(m * 0.78, this.c.currentTime, 0.03);
-    this.fx.gain.setTargetAtTime(f * 0.86, this.c.currentTime, 0.03);
+
+  gain(to) {
+    const g = this.c.createGain();
+    g.connect(to);
+    return g;
   }
-  wave(kind, hz) {
-    let key = kind + Math.round(hz / 14);
-    if (this.waves.has(key)) return this.waves.get(key);
-    let a = new Float32Array(65),
-      b = new Float32Array(65);
-    for (let i = 1; i <= 64; i++) {
-      let gauss = (center, w) => Math.exp(-(((i * hz - center) / w) ** 2));
-      b[i] =
-        kind === "voice"
-          ? (0.24 / i + gauss(590, 125) + 0.46 * gauss(1080, 110) + 0.18 * gauss(2600, 260)) /
-            Math.pow(i, 0.35)
-          : (1.3 * gauss(420, 240) + 0.68 * gauss(1350, 570) + 0.41) *
-            Math.pow(i, -0.93) *
-            (i % 2 ? 0.94 : 0.73);
+
+  volume(m, f, backing = 0.6) {
+    this.direct.gain.setTargetAtTime(m, this.c.currentTime, 0.025);
+    this.music.gain.setTargetAtTime(m * backing, this.c.currentTime, 0.025);
+    this.fx.gain.setTargetAtTime(f, this.c.currentTime, 0.025);
+  }
+
+  load(file, preload) {
+    if (this.buffers.has(file) || this.pending.has(file)) return;
+    const job = (async () => {
+      const bytes = (await preload) || (await readSound(file));
+      this.buffers.set(file, await this.c.decodeAudioData(bytes));
+    })();
+    this.pending.set(file, job);
+    job.catch(() => console.warn("Zuckerzauber: Audio konnte nicht geladen werden."))
+      .finally(() => this.pending.delete(file));
+  }
+
+  // A slow download may join on a future beat. Never replay a missed cue late.
+  sample(file, bus, time, clip) {
+    const buffer = this.buffers.get(file);
+    if (!buffer) {
+      this.pending.get(file)?.then(() => {
+        if (time >= this.c.currentTime && (bus === this.bus || bus === this.backing))
+          this.sample(file, bus, time, clip);
+      }, () => {});
+      return;
     }
-    let wave = this.c.createPeriodicWave(a, b);
-    this.waves.set(key, wave);
-    return wave;
-  }
-  tone(bus, t, hz, vol, len, kind = "sine", attack = 0.006, pan = 0, to = 0) {
-    const c = this.c,
-      g = c.createGain(),
-      p = c.createStereoPanner(),
-      noise = kind === "noise";
-    let src = noise ? c.createBufferSource() : c.createOscillator(),
-      sink = g;
-    if (noise) {
-      src.buffer = this.noise;
-      let f = c.createBiquadFilter();
-      f.type = "bandpass";
-      f.Q.value = 0.74;
-      f.frequency.setValueAtTime(hz, t);
-      if (to) f.frequency.exponentialRampToValueAtTime(to, t + len);
-      f.connect(g);
-      sink = f;
+    const { offset, length, volume, pan = 0, rate = 1, loop, attack = 0, release = 0 } = clip;
+    const source = this.c.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    const gain = this.gain(bus);
+    if (attack) {
+      gain.gain.setValueAtTime(0, time);
+      gain.gain.linearRampToValueAtTime(volume, time + attack);
+    } else gain.gain.setValueAtTime(volume, time);
+    if (pan) {
+      const stereo = this.c.createStereoPanner();
+      stereo.pan.value = pan;
+      stereo.connect(gain);
+      source.connect(stereo);
+    } else source.connect(gain);
+    if (release) gain.gain.setTargetAtTime(0, time + length, release / 4);
+    if (loop) {
+      source.loop = true;
+      [source.loopStart, source.loopEnd] = loop;
+      source.start(time, offset);
+      source.stop(time + length + release * 1.5);
     } else {
-      if (kind === "voice" || kind === "bow") src.setPeriodicWave(this.wave(kind, hz));
-      else src.type = kind;
-      src.frequency.setValueAtTime(hz, t);
-      if (to) src.frequency.exponentialRampToValueAtTime(to, t + Math.min(0.125, len * 0.72));
-      if (kind === "voice" || kind === "bow") {
-        for (let i = 0; i < len * 10; i++)
-          src.detune.linearRampToValueAtTime(Math.sin(t + pan * 3 + i * 2.85) * 5, t + i * 0.1);
-      }
+      source.start(time, offset, clip.span);
+      if (release) source.stop(time + length + release * 1.5);
     }
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + attack);
-    if (attack > 0.13) g.gain.linearRampToValueAtTime(vol * 0.78, t + len * 0.61);
-    g.gain.exponentialRampToValueAtTime(0.00001, t + len);
-    p.pan.value = pan;
-    src.connect(sink);
-    g.connect(p);
-    p.connect(bus);
-    src.start(t);
-    src.stop(t + len + 0.01);
+    source.onended = () => gain.disconnect();
   }
 
-  toll(bus, t, hz, v) {
-    for (const [j, h] of [1, 2.003, 3.994].entries())
-      this.tone(bus, t, hz * h, v / [1, 4, 9][j], 1.6 - j * 0.35, "sine", 0.005, j * 0.23 - 0.23);
+  // Length in real seconds. Without one, a struck voice rings out by itself.
+  note(name, bus, time, midi, volume, pan = 0, length = 0, attack = 0, release = 0) {
+    const zones = instruments[name];
+    const zone = zones.reduce((a, b) => (Math.abs(b[0] - midi) < Math.abs(a[0] - midi) ? b : a));
+    const rate = midi ? 2 ** ((midi - zone[0]) / 12) : 1;
+    const loop = zone.length > 3 ? [zone[3], zone[4]] : null;
+    this.sample(bakery, bus, time, {
+      name, midi, volume, pan, rate, loop, attack,
+      offset: loop ? loop[0] : zone[1],
+      span: zone[2],
+      length: length || zone[2] / rate,
+      release: length ? release || 0.08 : 0,
+    });
   }
-  play(index, beat) {
-    if (this.bus) {
-      let a = this.bus.gain,
-        t = this.c.currentTime;
-      a.setTargetAtTime(0, t, 0.065);
-      let old = this.bus;
-      setTimeout(() => old.disconnect(), 1300);
-    }
-    this.bus = this.c.createGain();
-    if (!this.shade) {
-      this.shade = this.c.createBiquadFilter();
-      this.shade.connect(this.music);
-    }
-    this.shade.frequency.cancelScheduledValues(this.c.currentTime);
-    this.shade.frequency.setValueAtTime(20000, this.c.currentTime);
-    this.bus.connect(this.shade);
-    this.chart = index && typeof duel !== "undefined" ? duel : null;
-    this.index = index;
-    this.beat = beat;
-    this.start = this.c.currentTime + 0.09;
-    this.step = 0;
-    this.heat = 0;
-    this.schedule();
-  }
-  schedule() {
-    if (this.locked || this.index < 0 || this.c.state === "suspended") return;
-    const now = this.c.currentTime,
-      b = this.beat;
-    this.step = Math.max(this.step, Math.ceil(((now - this.start - 0.04) * 2) / b));
-    while (this.start + this.step * b * 0.5 < now + 0.17) {
-      const s = this.step++,
-        i = s % 16,
-        side = Math.max(0, Math.floor((s - 8) / 16)) % 2,
-        k =
-          this.rite && this.rite.foes
-            ? 1 + this.rite.plan.pair[this.rite.foes[side] ? side : this.rite.target]
-            : this.index,
-        t = this.start + s * b * 0.5,
-        bar = Math.floor(s / 16) % 8;
-      const ch = harmony[k][bar],
-        root = roots[k],
-        f = (n) => root * 2 ** (n / 12),
-        bus = this.bus;
-      const tone = (...args) => this.tone(bus, t, ...args);
-      if (this.rite && scoreRite(this, this.rite, s, t, b, tone, side)) continue;
 
-      // Mark the actual playing time, including displaced beats and half-speed playback.
-      if (this.chart) {
-        const chart = this.chart;
-        const n = chart.notes.find(
-          (n) => !n.phantom && !n.state && Math.abs(n.time / chart.beat - s / 2) < 0.24,
-        );
-        if (n)
-          this.tone(
-            bus,
-            this.start + (n.time * b) / chart.beat,
-            1180,
-            0.125,
-            0.09,
-            "triangle",
-            0.003,
-            (n.lane - 1) * 0.35,
-            520,
-          );
-      }
-      const act = Math.ceil(k / 5),
-        theme = act % 3;
-      // Each accented quarter is on the input clock. Only the backing instruments swing.
-      const swing = i % 2 && [2, 5, 7].includes(act) ? b * 0.095 : 0;
-      const note = phrases[k][bar][i],
-        pluck = ostinati[k][i],
-        drum = drums[k][i];
-      if (i % 4 === 0) {
-        const bass = f(ch[0]) * (i % 8 ? 1.5 : 1);
-        tone(bass, 0.19, b * 1.95, "sine", 0.012, 0, bass * 0.999);
-        tone(bass * 2, 0.044, b * 0.8, "triangle", 0.008);
-      }
-      if (i % 4 === 2) {
-        for (let j = 1; j <= 3; j++)
-          this.tone(bus, t + 0.009 * j, f(ch[j]), 0.043, b * 0.95, "triangle", 0.008, -0.36);
-      }
-      if (pluck !== "." && (bar !== 3 || i % 4 === 0)) {
-        const hz = f(ch[pluck]) * (theme === 1 ? 2 : 1);
-        this.tone(bus, t + swing, hz, 0.087, b * 1.4, "triangle", 0.007, -0.44);
-        this.tone(bus, t + swing, hz * 2.002, 0.035, b * 0.74, "sine", 0.005, 0.38);
-      }
-      if (note !== ".") {
-        const hz = f(ch[note]) * 2,
-          pan = bar % 2 ? 0.24 : -0.24;
-        const [instrument, attack, length, partial] = voices[(k + act + (bar >= 4 ? 2 : 0)) % voices.length];
-        tone(hz, 0.145, b * length, instrument, attack, pan);
-        tone(hz * 2.001, 0.038, b * 1.4, "sine", 0.007, -pan);
-        tone(hz * partial, 0.022, b * 0.52, "sine", 0.003, pan);
-        if (this.heat > 0.55 || act === 9) tone(hz / 2, 0.055, b * 1.3, "bow", 0.038, -pan);
-      }
-      if ((this.heat > 0.28 || act === 8 || act === 4) && i % 8 === 0) {
-        for (const j of [1, 2, 3]) tone(f(ch[j]), 0.046, b * 5, "voice", b * 0.55, (j - 2) * 0.48);
-      }
-      if (i % 2 === 0) tone(1700, 0.048, 0.095, "noise", 0.003, 0.1, 840);
-      if (drum === "X") tone(148, 0.26, 0.24, "sine", 0.005, 0, 65);
-      if (drum === "o") {
-        tone(490, 0.085, 0.12, "triangle", 0.002, 0.3, 320);
-        tone(3400, 0.1, 0.135, "noise", 0.006, 0.26, 1150);
-      }
-      if (drum === "x" || (i % 2 && this.heat > 0.45))
-        this.tone(bus, t + swing, 5400, 0.057, 0.12, "noise", 0.009, -0.32, 3650);
-      if ((act === 4 || act === 8 || this.heat > 0.78) && i === 14) this.toll(bus, t, f(ch[3]) * 4, 0.046);
-    }
+  // Short synthetic sounds for buttons and small mishaps.
+  tone(bus, t, hz, vol, len, kind = "sine", to = 0) {
+    const source = this.c.createOscillator(),
+      gain = this.gain(bus);
+    source.type = kind;
+    source.frequency.setValueAtTime(hz, t);
+    if (to) source.frequency.exponentialRampToValueAtTime(to, t + len * 0.7);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    source.connect(gain);
+    source.start(t);
+    source.stop(t + len + 0.01);
+    source.onended = () => gain.disconnect();
   }
+
+  // Everything a hit triggers is taken from the current chord and stays in tune.
   effect(type, lane = 1) {
     const t = this.c.currentTime,
-      pan = (lane - 1) * 0.52;
-    const bar = Math.max(0, Math.floor((t - this.start) / (this.beat * 8))) % 8;
-    const chord = harmony[this.index][bar];
-    let hz = roots[this.index] * 2 ** (chord[lane + 1] / 12) * 2;
-    const play = (freq, v, len, delay = 0, kind = "sine", to = 0) =>
-      this.tone(this.fx, t + delay, freq, v, len, kind, 0.005, pan, to);
-    if (
-      [
-        "hit",
-        "perfect",
-        "bell",
-        "riposte",
-        "hold",
-        "leaf",
-        "mask",
-        "ice",
-        "ink",
-        "sun",
-        "tick",
-        "tock",
-      ].includes(type)
-    ) {
-      if (this.rite && ["mass", "answer"].includes(this.rite.kind)) return;
-      if (type === "hit" || type === "perfect" || type === "hold") {
-        play(hz, 0.158, type === "hold" ? 0.75 : 0.34, 0, "triangle");
-        play(hz * 2, 0.06, 0.27);
-        if (type === "perfect") play(hz * 3, 0.033, 0.24, 0.035);
-      } else if (type !== "bell") this.toll(this.fx, t, hz * (type === "ice" ? 2 : 1), 0.072);
-    }
-    if (["start", "bell", "win"].includes(type)) {
-      const motif = type === "win" ? [0, 4, 7, 12, 16, 19, 24] : type === "bell" ? [0, 7, 12, 16] : [0, 4, 7];
-      motif.forEach((v, j) =>
-        this.toll(this.fx, t + j * 0.086, roots[this.index] * 2 * 2 ** (v / 12), 0.132),
-      );
-    } else if (type === "tap") play(580, 0.11, 0.14, 0, "sine", 880);
-    else if (type === "cut") play(820, 0.045, 0.068, 0, "triangle", 510);
+      beat = Math.max(0, (t - this.start) / this.beat),
+      concert = ["mass", "answer"].includes(this.chart?.kind),
+      sparkle = (extra, volume, delay = 0, l = lane) => {
+        const s = this.style(beat);
+        this.note("glockenspiel", this.fx, t + delay, s.key + 24 + s.chord[1][l] + extra, volume, (l - 1) * 0.4);
+      };
+    const run = (count, volume) => {
+      const s = this.style(0);
+      [0, 4, 7, 12, 16, 19].slice(0, count).forEach((n, i) =>
+        this.note("glockenspiel", this.fx, t + i * 0.085, s.key + 12 + n, volume));
+    };
+    // In a concert or a singing round the player's own notes are the melody.
+    if (concert && !["start", "win", "loss", "hurt", "tap"].includes(type)) return;
+    if (type === "start") run(3, 0.4);
+    else if (type === "bell") run(4, 0.42);
+    else if (type === "win") run(6, 0.5);
+    else if (type === "tap") this.tone(this.fx, t, 580, 0.13, 0.14, "sine", 880);
+    else if (type === "cut") this.note("holz", this.fx, t, 0, 0.14);
+    else if (type === "dodge") this.note("schelle", this.fx, t, 0, 0.16);
     else if (type === "hurt" || type === "loss") {
-      play(365, 0.105, 0.27, 0, "sine", 261.63);
-      if (type === "loss") play(392, 0.11, 0.52, 0.19);
-    } else if (type === "dodge") play(3200, 0.049, 0.18, 0, "noise", 1200);
+      this.tone(this.fx, t, 330, 0.2, 0.26, "triangle", 196);
+      if (type === "loss") this.tone(this.fx, t + 0.2, 262, 0.2, 0.45, "triangle", 165);
+    } else if (type === "perfect") {
+      this.note("klatsch", this.fx, t, 0, 0.16);
+      sparkle(0, 0.3);
+    } else if (type === "hit" || type === "hold") sparkle(0, 0.2);
+    else if (type === "riposte") sparkle(0, 0.2, 0.07, 2);
+    else this.note("schelle", this.fx, t, 0, 0.22);
+  }
+
+  // Fixed call-and-response pitches: root, fifth and octave cannot be confused.
+  voice(lane, bus, time, volume) {
+    this.note("marimba", bus, time, 67 + [0, 7, 12][lane], volume, (lane - 1) * 0.5);
+  }
+
+  // The lane's note in the current chord.
+  lead(lane, bus, time, volume, beat, extra = 0) {
+    const s = this.style(beat);
+    this.note(s.lead, bus, time, s.key + s.up + s.chord[1][lane] + extra, volume, (lane - 1) * 0.35);
+  }
+
+  play(index, beat, chart = null) {
+    const now = this.c.currentTime;
+    for (const old of [this.bus, this.backing]) {
+      if (!old) continue;
+      old.gain.setTargetAtTime(0, now, 0.03);
+      setTimeout(() => old.disconnect(), 300);
+    }
+    this.bus = this.gain(this.direct);
+    this.backing = this.gain(this.shade);
+    this.shade.frequency.cancelScheduledValues(now);
+    this.shade.frequency.setValueAtTime(Math.min(18000, this.c.sampleRate / 2), now);
+    this.chart = chart;
+    this.index = index;
+    this.start = now + 0.09;
+    this.beat = beat;
+    this.step = 0;
+    this.sung = new Set();
+    this.load(bakery);
+    this.schedule();
+  }
+
+  // Style, key and chord at a beat. The first four beats are the count-in.
+  style(beat) {
+    const d = this.chart;
+    let id = d ? 1 + Math.floor(d.level / 5) : 0,
+      variant = d ? d.level % 5 : 0,
+      key = null;
+    if (d?.kind === "mass") {
+      const part = movements.findIndex((m) => beat < m[2] * 8);
+      id = concertStyles[part] ?? 9;
+      variant = Math.max(0, part) % 3;
+      // One key for the whole concert, in each instrument's own register.
+      key = styles[id].up ? 60 : 72;
+    } else if (d?.foes) {
+      const recipe = d.plan.pair[d.twinSide(Math.floor(beat * 2 + 1e-6))];
+      id = 1 + Math.floor(recipe / 5);
+      variant = recipe % 5;
+      // Both recipes share one key, each in its instrument's own register.
+      const shift = (styles[1 + Math.floor(d.plan.pair[0] / 5)].key - styles[id].key + 120) % 12;
+      key = styles[id].key + (shift > 6 ? shift - 12 : shift);
+    }
+    const s = styles[id],
+      road = s.roads[variant % s.roads.length].split(" ");
+    const bar = Math.floor((beat - (d ? 4 : 0) + 1e-6) / 4);
+    return {
+      ...s,
+      variant,
+      key: key ?? s.key + (d ? keyShift[variant] : 0),
+      chord: harmony[bar < 0 ? "C" : road[bar % road.length]],
+    };
+  }
+
+  // Hopping bass, ukulele, accordion and small drums.
+  accompaniment(step, t) {
+    const d = this.chart,
+      b = this.beat,
+      beat = step / 2,
+      s = this.style(beat),
+      [bass, , chord] = s.chord,
+      out = this.backing,
+      i = step % 8;
+    // Bass and strings share one register in every key.
+    const home = 60 + ((s.key % 12) + 12) % 12 - (s.key % 12 > 7 ? 12 : 0);
+    const side = d?.foes?.every(Boolean) ? (d.twinSide(step) ? 0.35 : -0.35) : 0;
+    if (i % 4 === 0) this.note("bass", out, t, home - 24 + bass + (i ? (bass > 0 ? -5 : 7) : 0), i ? 0.62 : 0.8);
+    const strum = s.strum[s.variant % s.strum.length][i];
+    if (strum === "x")
+      chord.forEach((n, j) => this.note("ukulele", out, t + j * 0.006, home + n, 0.32, side || 0.3));
+    else if (strum !== ".") this.note("ukulele", out, t, home + chord[+strum], 0.5, side || 0.3);
+    if (i === 0)
+      chord.forEach((n, j) => this.note("akkordeon", out, t, home + n, 0.13, side || (j - 1) * 0.4, b * 3.7, 0.04, 0.3));
+    if (!d) {
+      const n = menuTune[step % 64];
+      if (n !== ".") this.note(s.lead, out, t, s.key + s.up + Number(n), 0.62);
+      if (i % 2 === 0) this.note(i % 4 ? "klatsch" : "bumm", out, t, 0, i % 4 ? 0.16 : 0.45);
+      else this.note("schelle", out, t, 0, 0.09);
+      return;
+    }
+    if (beat < 4) return;
+    if (s.pots[i] !== ".") this.note("topf", out, t, 0, 0.3, -0.3);
+    if (step % 32 === 8) this.note("triangel", out, t, 96, 0.22, 0.4);
+    // Sugar rush: pots from twenty hits on, a cat choir from thirty.
+    if (d.combo >= 20 && [3, 6, 7].includes(i)) this.note("topf", out, t, 0, 0.34, 0.35);
+    if (d.combo >= 30 && i === 0)
+      for (const n of [chord[1], chord[2]]) this.note("miau", out, t, home + 12 + n, 0.16, n % 2 ? 0.5 : -0.5, b * 3.6, 0.08, 0.4);
+  }
+
+  // Boom on one and three, clap on two and four, a wood block on every beat.
+  // This pattern is identical in every recipe and never drops out.
+  pulse(step, t) {
+    const i = step % 8;
+    if (step % 2) return this.note("schelle", this.bus, t, 0, 0.12);
+    if (i % 4 === 0) this.note("bumm", this.bus, t, 0, i ? 0.66 : 0.85);
+    else this.note("klatsch", this.bus, t, 0, 0.46);
+    this.note("holz", this.bus, t, 0, step < 8 ? 0.6 : i ? 0.26 : 0.4);
+  }
+
+  // One playable note: its pitch names the lane, its length the hold.
+  cue(n, at, beat) {
+    const d = this.chart;
+    if (d.kind === "mass") return this.lead(n.lane, this.bus, at, 0.5, beat);
+    if (n.sun) {
+      this.lead(n.lane, this.bus, at, 0.3, beat);
+      return this.note("triangel", this.bus, at, 96, 0.12, (n.lane - 1) * 0.35);
+    }
+    this.lead(n.lane, this.bus, at, n.gold ? 0.78 : 0.68, beat);
+    if (n.gold) this.lead(n.lane, this.bus, at, 0.24, beat, 12);
+    const s = this.style(beat),
+      tone = s.key + s.up + s.chord[1][n.lane];
+    if (d.kind === "shadow") this.note("miau", this.backing, at, tone, 0.34, (n.lane - 1) * 0.5, this.beat * 0.8, 0.02, 0.1);
+    if (n.hold) {
+      const length = ((n.end - n.time) * this.beat) / d.beat;
+      this.note("floete", this.bus, at, tone, 0.3, (n.lane - 1) * 0.35, length, 0.02, 0.05);
+      // A crystal has to be released on the beat, so its end is audible too.
+      if (n.ice) this.note("triangel", this.bus, at + length, 96, 0.34, (n.lane - 1) * 0.35);
+    }
+  }
+
+  answer(step, t) {
+    if (step % 2) return;
+    const frame = this.chart.answerAt(step * this.chart.beat / 2);
+    this.note("holz", this.bus, t, 0, 0.4);
+    if (frame.phase === "call") this.voice(frame.lane, this.bus, t, 0.85);
+    else if (frame.phase === "ready") this.note("klatsch", this.bus, t, 0, 0.6);
+    else if (frame.phase === "reply") this.note("bumm", this.bus, t, 0, 0.6);
+  }
+
+  schedule() {
+    if (this.locked || this.index < 0 || this.c.state === "suspended" || this.chart?.done) return;
+    const now = this.c.currentTime, b = this.beat, d = this.chart;
+    this.step = Math.max(this.step, Math.ceil(((now - this.start - 0.04) * 2) / b));
+    while (this.start + this.step * b * 0.5 < now + 0.17) {
+      const s = this.step++, t = this.start + s * b * 0.5;
+      if (d?.kind === "answer") {
+        this.answer(s, t);
+        continue;
+      }
+      this.accompaniment(s, t);
+      // The concert pauses for eight bars. Four beats count you back in.
+      if (!d || (d.kind === "mass" && s >= 80 * 16 && s < 88 * 16 - 8)) continue;
+      this.pulse(s, t);
+      for (const n of d.notes) {
+        if (n.time / d.beat > s / 2 + 0.2) break;
+        if (n.state || n.phantom || this.sung.has(n) || n.time / d.beat < s / 2 - 0.2) continue;
+        this.sung.add(n);
+        this.cue(n, this.start + (n.time * b) / d.beat, s / 2);
+      }
+    }
   }
 }

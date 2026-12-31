@@ -343,6 +343,11 @@ class RiteDuel extends Duel {
   cursed(i) {
     return this.curses.includes(i);
   }
+  twinSide(step) {
+    // The first eight eighth-notes are a count-in.
+    const i = Math.max(0, Math.floor((step - 8) / 16)) % 2;
+    return this.foes[i] > 0 ? i : 1 - i;
+  }
   next() {
     if (!this.plan || this.kind === "mass" || this.kind === "answer") return;
     const p = this.plan,
@@ -352,7 +357,7 @@ class RiteDuel extends Duel {
     let source = p.level,
       side = 0;
     if (this.foes) {
-      side = this.foes[i % 2] > 0 ? i % 2 : 1 - (i % 2);
+      side = this.twinSide(8 + i * 16);
       source = p.pair[side];
     }
     let pool = keepers[source].bars;

@@ -13,7 +13,9 @@ const html = read("index.html")
   .replace("intro.mp4", data("intro.mp4", "video/mp4"))
   .replace(/<link rel="stylesheet"[^>]+>/, () => "<style>" + css + "</style>")
   .replace(/<script defer src="(\w+\.js)"><\/script>/g, (_, name) => {
-    code.push(read(name).replace(/['"](\w+\.webp)['"]/g, (_, name) => "'" + data(name, "image/webp") + "'"));
+    code.push(read(name)
+        .replace(/['"](\w+\.webp)['"]/g, (_, name) => "'" + data(name, "image/webp") + "'")
+        .replace(/['"](\w+\.wav)['"]/g, (_, name) => "'" + data(name, "audio/wav") + "'"));
     return "";
   });
 const licenses = ["baloo"]

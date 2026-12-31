@@ -5,27 +5,26 @@ import { runInNewContext } from "node:vm";
 const { Duel, keepers } = runInNewContext(
   readFileSync(new URL("../public/zuckerzauber/duel.js", import.meta.url), "utf8") + "\n;({Duel,keepers})",
 );
-test("Every recipe has unique art and a complete score", () => {
-  const { harmony, ostinati, tunes, drums, roots } = runInNewContext(
+test("Every recipe has unique art and its own cheerful piece in a major key", () => {
+  const { Orchestra, harmony, menuTune } = runInNewContext(
     readFileSync(new URL("../public/zuckerzauber/score.js", import.meta.url), "utf8") +
-      "\n;({harmony,ostinati,tunes,drums,roots})",
+      "\n;({Orchestra,harmony,menuTune})",
   );
   assert.equal(new Set(keepers.map((b) => b.art)).size, 45);
-  assert.equal(roots.length, keepers.length + 1);
-  for (let [i, boss] of keepers.entries()) {
-    assert.equal(
-      readFileSync(new URL("../public/zuckerzauber/" + boss.art + ".webp", import.meta.url)).toString(
-        "ascii",
-        8,
-        12,
-      ),
-      "WEBP",
-    );
-    assert.equal(harmony[i + 1].length, 8);
-    assert.match(ostinati[i + 1], /^[.0123]{16}$/);
-    assert.match(tunes[i + 1], /^[.0123]{16}$/);
-    assert.match(drums[i + 1], /^[XxTo.]{16}$/);
+  assert.equal(menuTune.length, 64);
+  const major = [0, 2, 4, 5, 7, 9, 11];
+  for (const [bass, ...sets] of Object.values(harmony))
+    for (const n of [bass, ...sets.flat()]) assert(major.includes((n + 24) % 12));
+  const pieces = new Set();
+  for (let [level, boss] of keepers.entries()) {
+    const art = readFileSync(new URL("../public/zuckerzauber/" + boss.art + ".webp", import.meta.url));
+    assert.equal(art.toString("ascii", 8, 12), "WEBP");
+    const style = (beat) => Orchestra.prototype.style.call({ chart: { level } }, beat);
+    const s = style(4);
+    pieces.add([s.lead, s.key, s.strum[s.variant % s.strum.length]].join());
+    for (let beat = 4; beat < 36; beat += 4) assert.deepEqual(style(beat).chord, style(beat + 32).chord);
   }
+  assert.equal(pieces.size, 45);
 });
 test("Attack phrases fit the music and never require holding two seals", () => {
   for (let [level, boss] of keepers.entries()) {
