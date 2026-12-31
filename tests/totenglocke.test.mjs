@@ -5,29 +5,22 @@ import { runInNewContext } from "node:vm";
 const { Duel, keepers } = runInNewContext(
   readFileSync(new URL("../public/totenglocke/duel.js", import.meta.url), "utf8") + "\n;({Duel,keepers})",
 );
-test("Every guardian has unique art and a playable chapter recording", () => {
-  const { Cathedral, bellTracks } = runInNewContext(
-    readFileSync(new URL("../public/totenglocke/score.js", import.meta.url), "utf8") +
-      "\n;({Cathedral,bellTracks})",
+test("Every guardian has unique art and its own piece of music", () => {
+  const { Cathedral } = runInNewContext(
+    readFileSync(new URL("../public/totenglocke/score.js", import.meta.url), "utf8") + "\n;({Cathedral})",
   );
   assert.equal(new Set(keepers.map((b) => b.art)).size, 45);
-  const recordings = new Set();
-  for (let [i, boss] of keepers.entries()) {
-    assert.equal(
-      readFileSync(new URL("../public/totenglocke/" + boss.art + ".webp", import.meta.url)).toString(
-        "ascii",
-        8,
-        12,
-      ),
-      "WEBP",
-    );
-    const index = Cathedral.prototype.track.call({ chart: { level: i } }, 0);
-    assert.equal(index, 1 + Math.floor(i / 5));
-    const audio = readFileSync(new URL("../public/totenglocke/" + bellTracks[index], import.meta.url));
-    assert.equal(audio.toString("ascii", 0, 3), "ID3");
-    recordings.add(audio.toString("base64"));
+  const pieces = new Set();
+  for (let [level, boss] of keepers.entries()) {
+    const art = readFileSync(new URL("../public/totenglocke/" + boss.art + ".webp", import.meta.url));
+    assert.equal(art.toString("ascii", 8, 12), "WEBP");
+    const style = (beat) => Cathedral.prototype.style.call({ chart: { level } }, beat);
+    const s = style(4);
+    pieces.add([s.lead, s.root, s.arp[s.variant % s.arp.length]].join());
+    // The harmony repeats with the round of four attack patterns.
+    for (let beat = 4; beat < 36; beat += 4) assert.deepEqual(style(beat).chord, style(beat + 32).chord);
   }
-  assert.equal(recordings.size, 9);
+  assert.equal(pieces.size, 45);
 });
 test("Attack phrases fit the music and never require holding two seals", () => {
   for (let [level, boss] of keepers.entries()) {

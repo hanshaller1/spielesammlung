@@ -1017,13 +1017,14 @@ function specialEvent(type, n) {
     return true;
   }
   if (["hit", "perfect", "bell"].includes(type)) {
-    if (d.kind === "mass" || d.kind === "answer") sing(n.lane, music.c.currentTime);
+    if (d.kind === "answer") sing(n.lane, music.c.currentTime);
+    else if (d.kind === "mass") music.lead(n.lane, music.fx, music.c.currentTime, 0.85, n.time / d.beat);
     else if (d.weapon && !prefs.reduced) impact(n.lane, arms[d.weapon][3], 0.45, "");
   }
   return false;
 }
 function sing(lane, time) {
-  music.stroke(sealVoices[lane], music.fx, time, 0.78, (lane - 1) * 0.55);
+  music.voice(lane, music.fx, time, 0.78);
 }
 function trialFrame(t) {
   const d = duel;
