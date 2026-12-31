@@ -1,4 +1,4 @@
-# Hops & Pieps 3.0
+# Hops & Pieps 3.0.1
 
 Ein Rätselspiel für Android ab Version 8 mit aktuellem Android System WebView.
 
@@ -60,6 +60,6 @@ Die APK liegt unter `outputs/hops-und-pieps/HopsUndPieps.apk`. Beim ersten Build
 
 ## Tests
 
-`node --test tests/hops-und-pieps.test.mjs` prüft alle erreichbaren Zustände, die Lösungen, Sonderzüge, die steigende Zugzahl der neuen Rätsel und den Erhalt der Originallevel.
+`node --test tests/hops-und-pieps.test.mjs` prüft alle erreichbaren Zustände, die Lösungen, Sonderzüge, die steigende Zugzahl der neuen Rätsel und den Erhalt der Originallevel. `node --test tests/hops-und-pieps-ablauf.test.mjs` spielt alle Inseln mit den Tipps durch und prüft Berührungen, Tastatur und Tonstart.
 
 `python android/hops-und-pieps/check.py android/hops-und-pieps/fulltest.py` testet die Dateien der gebauten APK mit Playwright und Chromium unter `/usr/bin/chromium`. Der Test simuliert die Übernahme von Spielständen aus Version 1 und 2, Touch-Eingaben, Rückgängig, Fortsetzen und den Abschluss aller zwölf Welten.
