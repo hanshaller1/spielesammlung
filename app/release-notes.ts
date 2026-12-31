@@ -9,6 +9,20 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.58",
+    title: "Totenglocke und Zuckerzauber – Richtig ist richtig",
+    date: "31. Dezember 2026",
+    changes: [
+      "„Die zweite Stimme“ und „Sing mit Momo“ erkennen richtige Muster jetzt immer. Es zählt die Reihenfolge, der Takt gibt Bonuspunkte.",
+      "Eine unvollständige Antwort kostet nur noch ein Leben statt eines pro fehlendem Ton.",
+      "Ob du Seiten tauschen oder rückwärts spielen sollst, steht jetzt groß bei „Jetzt du“.",
+    ],
+    commits: [
+      { id: "1b48ba0", description: "Zweite Stimme wertet Reihenfolge statt Zeitfenster" },
+      { id: "6ba2163", description: "Android-Versionen 1.3.10 und 1.1.1" },
+    ],
+  },
+  {
     version: "0.4.57",
     title: "Hops & Pieps – Sicher ins Nest",
     date: "31. Dezember 2026",
