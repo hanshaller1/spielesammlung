@@ -2,11 +2,17 @@
 
 Ein deutsches Rhythmusspiel mit 45 Duellen in neun Kapiteln, 18 Ausgängen und einem Epilog. Alle Bilder, Schriften, Klänge und Spielfunktionen laufen lokal. Der Browser speichert Kampagne und Rangliste je Schwierigkeitsgrad auf dem Gerät. Die App hat einen eigenen Speicher. Es gibt keinen Abgleich.
 
+## Version 1.3.8 · Nach Gehör
+
+Die Musik ist komplett neu. Statt Aufnahmen spielt eine Partitur im Tempo des Kampfes, auch beim Zeitbruch. Jeder Wächter hat ein eigenes Stück, jedes Kapitel eine eigene Melodiestimme. Der Takt ist überall gleich: schwere Pauke auf eins, Kette auf zwei und vier, leichtere Pauke auf drei. Vier Schläge zählen ein.
+
+Die Melodie spielt genau die Töne, die du treffen musst. Links klingt tief, die Mitte höher, rechts am höchsten. Gold klingt mit Oktave, Blau so lange, wie du halten musst. Beim Frost markiert ein gläserner Klang das Loslassen. Bei violetten Kreuzen schweigt die Melodie. Beide Introfilme haben eine neue Tonspur.
+
+Regelkorrekturen: Der Spiegelbann verbraucht sich nicht mehr an Trugbildern und Sonnen. Ein Tipp neben eine Sonne kostet kein Leben. Die ewige Nacht nutzt ab dem zehnten Sieg beide Sondermuster. Ein zweiter Finger kann ein Halten nicht mehr abbrechen.
+
 ## Version 1.3.7 · Der Sternenfall
 
 Im Täglichen Urteil gelten drei Leben für alle fünf Wächter zusammen. Beim Goldkäfer kann keine Sonne ein Leben vortäuschen. Die Auswertung listet die verlorenen Leben auf. Beim Sternenfall beginnt die Folge mit zweimal Mitte, rechts, links halten, einen Schlag später lösen, dann Mitte. Wenn das Gerät Eingaben verzögert weitergibt, wartet die Wertung auf den Zeitstempel. Die Trefferfenster bleiben gleich. Bricht das Gerät eine Berührung beim Halten ab, pausiert das Spiel. Bei Frost zeigt die Pause an, welches Siegel du nach dem Fortsetzen bei „Loslassen“ antippen musst.
-
-Das Menü und jedes der neun Kapitel haben ein eigenes Stück. Tiefe Streicher, schwere Trommeln und kurze metallische Schläge lassen zwischen den Einsätzen Platz. Die Trommel zählt ein und hält den Grundschlag. Ein trockener Holzschlag markiert den Einsatz, auch zwischen zwei Schlägen. In der Zweiten Stimme hörst du drei kurze, verschieden hohe Klänge ohne Begleitung. Beide Introfilme haben eine neue Tonspur.
 
 Unter **Optionen → Bild & Klang** regelt **Musik** die gesamte Musik einschließlich Takt und Einsätzen. Mit **Begleitung** (Vorgabe 60 %) kannst du die übrigen Stimmen bis auf 0 % zurücknehmen. Das Vorspiel der zweiten Stimme bleibt dabei hörbar. **Effekte** regelt unter anderem deine Treffer und Antworten.
 
@@ -90,4 +96,4 @@ Der Android-Build verwendet die Dateien aus `public/totenglocke` als lokale Asse
 
 ## Gestaltung und Klang
 
-Die Illustrationen und ihr Prompt-Set sind in `Bildnachweis.md` dokumentiert. Die OFL-Lizenzen für Cinzel Decorative und Barlow Condensed liegen bei den Webdateien. Die Stücke und Einzelklänge wurden mit Sound erstellt. `score.js` spielt die zehn lokalen MP3-Aufnahmen im Spieltempo ab und ruft 17 kurze Klänge aus `schlag.wav` ab. `duel.js` enthält die Angriffsmuster in Achteln und die Wertung. Die AudioContext-Uhr steuert die Darstellung und das Trefferfenster.
+Die Illustrationen und ihr Prompt-Set sind in `Bildnachweis.md` dokumentiert. Die OFL-Lizenzen für Cinzel Decorative und Barlow Condensed liegen bei den Webdateien. `scripts/totenglocke-klang.py` berechnet alle Instrumente der Musik ohne fremde Aufnahmen und schreibt `gruft.wav` sowie die Tabelle in `score.js`. `score.js` enthält die Partituren. Die 17 kurzen Effekte liegen in `schlag.wav`. `duel.js` enthält die Angriffsmuster in Achteln und die Wertung. Die AudioContext-Uhr steuert die Darstellung und das Trefferfenster.
