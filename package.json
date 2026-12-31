@@ -1,6 +1,6 @@
 {
   "name": "spielesammlung",
-  "version": "0.4.54",
+  "version": "0.4.55",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -12,7 +12,7 @@
     "build:local": "node scripts/run-local.mjs vinext build",
     "build:pages": "node scripts/build-pages.mjs",
     "start": "node scripts/run-local.mjs vinext start",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && node --stack-size=3000 --test tests/*.test.mjs",
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "bash scripts/sites-env.sh -- drizzle-kit generate"
   },
