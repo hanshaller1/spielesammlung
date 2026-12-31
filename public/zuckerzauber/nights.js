@@ -510,7 +510,10 @@ function routeEvent(n) {
   if (n.stop === 1) actions = main("rest", "Trinken");
   if (n.stop === 4 && run.hp > 1) actions = main("blood", "Tauschen");
   if (n.stop === 6)
-    actions = (run.coins >= 2 ? btn("give", "2 Münzen für 2 Herzen") : "") + btn("rob", "Wechselgeld holen");
+    actions =
+      (run.coins >= 2 && run.hp < run.max && !run.curses.includes(3)
+        ? btn("give", "2 Münzen für 2 Herzen")
+        : "") + btn("rob", "Wechselgeld holen");
   if (n.stop === 7) actions = main("coin", "Münze werfen");
   if (n.stop === 8) actions = prizes(false, 2) + btn("lastCurse", "Gewürz wählen");
   panel(
@@ -575,6 +578,8 @@ function darkOffer(curse) {
       btn(curse ? "light" : "dark", curse ? "Zum Extra" : "Zum Gewürz", "back") +
       back("pass", "Verzichten"),
     "bann",
+    // The system back button must not discard a running endless trial.
+    curse ? "dark" : "light",
   );
 }
 
@@ -705,7 +710,7 @@ function endTrial(win) {
         ? "<p>" +
           (k === "wax" ? "Die Kerze ist erloschen." : "Keine Herzen mehr.") +
           " Runde " +
-          (r.wins + 1) +
+          (k === "answer" ? d.lastRound + 1 : r.wins + 1) +
           " · " +
           d.failed +
           " Fehler in dieser Runde</p>"

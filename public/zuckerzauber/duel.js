@@ -1000,6 +1000,8 @@ class Duel {
       return;
     }
     if (n.lane !== lane) {
+      // Suns are optional, so a stray tap beside one costs nothing.
+      if (n.sun) return;
       this.miss(n, "wrong");
       return;
     }
