@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="de.spielesammlung.totenglocke" android:versionCode="15" android:versionName="1.3.11">
+    package="de.spielesammlung.totenglocke" android:versionCode="16" android:versionName="1.3.12">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
     <application android:allowBackup="false" android:hardwareAccelerated="true"
         android:icon="@drawable/zeichen" android:label="Totenglocke"

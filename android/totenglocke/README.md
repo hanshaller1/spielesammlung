@@ -2,6 +2,10 @@
 
 Ein deutsches Rhythmusspiel mit 45 Duellen in neun Kapiteln, 18 Ausgängen und einem Epilog. Alle Bilder, Schriften, Klänge und Spielfunktionen laufen lokal. Der Browser speichert Kampagne und Rangliste je Schwierigkeitsgrad auf dem Gerät. Die App hat einen eigenen Speicher. Es gibt keinen Abgleich.
 
+## Version 1.3.12 · Atem
+
+Der Abschnitt „Atem“ der Totenmesse hat jetzt ruhige, einzelne Töne. Vorher kamen 40 Sekunden lang keine, was wie ein Fehler wirkte.
+
 ## Version 1.3.11 · Alles geprüft
 
 Mit dem Richtschwert zählt auf der schwersten Stufe kein violettes Kreuz mehr als verpasst. Ein Tipp auf einen gerade gespiegelten Angriff verbraucht nicht mehr den nächsten Angriff derselben Spur.
