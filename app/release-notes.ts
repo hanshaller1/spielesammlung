@@ -9,6 +9,21 @@ export type ReleaseNote = {
 // Neue Einträge immer oben ergänzen, damit der aktuelle Patch zuerst erscheint.
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "0.4.57",
+    title: "Hops & Pieps – Sicher ins Nest",
+    date: "31. Dezember 2026",
+    changes: [
+      "Hops reagiert auch nach einem Rechtsklick oder mit einem zweiten Finger auf dem Bildschirm zuverlässig.",
+      "Eine gehaltene Pfeiltaste löst nur noch einen Zug aus. Taste und Knopf zugleich frieren das Spiel nicht mehr ein.",
+      "Musik und Töne starten schon mit der ersten Berührung. Auf Bildschirmen mit 75 und 90 Hz läuft das Spiel flüssiger.",
+      "Klappt das Laden nicht, genügt ein Tippen für einen neuen Versuch.",
+    ],
+    commits: [
+      { id: "8bd48c5", description: "Eingabe, Tonstart, Bildrate und Ladefehler korrigiert, mit neuen Ablauftests" },
+      { id: "fedf273", description: "Android-Version 3.0.1" },
+    ],
+  },
+  {
     version: "0.4.56",
     title: "Hops & Pieps – Alle Küken ins Nest",
     date: "31. Dezember 2026",
